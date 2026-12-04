@@ -1,6 +1,6 @@
 # Spec: app-shell
 
-Status: Draft for review. Capability map approved; this spec is not yet approved.
+Status: Approved by the project owner on 2026-12-04. Implementation plan pending approval.
 
 ## Objective and assumptions
 

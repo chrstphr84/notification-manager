@@ -4,7 +4,7 @@ Exploratory work on a local macOS menu bar utility for notification rules and re
 
 The intention is to reduce notification clutter using explicit, understandable rules, previews, and user control. Feasibility comes first: macOS does not provide general third-party notification management through User Notifications. Accessibility may expose useful Notification Center UI, but its reliability and available information must be measured on the target Mac.
 
-**Status:** approved capability map; draft specifications. No application code, runnable app, or verified notification access yet. No guarantees of compatibility, reliability, delivery, cleanup, or future features. Do not rely on this project for important alerts.
+**Status:** approved capability map and specifications; implementation plan awaiting review. No application code, runnable app, or verified notification access yet. No guarantees of compatibility, reliability, delivery, cleanup, or future features. Do not rely on this project for important alerts.
 
 ## Direction
 
@@ -13,7 +13,7 @@ The intention is to reduce notification clutter using explicit, understandable r
 3. A rule engine with preview before automatic actions, and the first integration supported by evidence, potentially completed AirDrop file routing.
 4. Link archiving, calendar matching, and app-owned reminders or digests as reliable source data becomes available.
 
-The approved [capability map](CAPABILITY-MAP.md) defines module boundaries. Drafts: [app shell](SPEC-app-shell.md) and [read-only probe](SPEC-notification-access.md). Later notification actions require a separate specification and evidence; these drafts authorize no dismissal.
+The approved [capability map](CAPABILITY-MAP.md) defines module boundaries. Approved specifications: [app shell](SPEC-app-shell.md) and [read-only probe](SPEC-notification-access.md). Later notification actions require a separate specification and evidence; these drafts authorize no dismissal.
 
 ## Technology and development
 

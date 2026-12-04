@@ -1,0 +1,309 @@
+# Implementation tasks
+
+Status: Awaiting plan approval. No implementation task has started.
+
+Use the build/test commands in [plan.md](plan.md). Feature paths below are relative to NotificationManager/ unless rooted at the repository level. Each task includes a focused simplicity review and any applicable changelog update.
+
+## Task 1: Toolchain and local app identity
+
+- [ ] Complete Task 1.
+
+**Description:** Inspect installed Xcode/SDKs and supported signing options; settle the local bundle configuration before creating the app.
+
+**Acceptance criteria:**
+
+- [ ] Record actual Xcode, SDK, Swift and OS versions, or a concrete setup blocker.
+
+- [ ] Obtain owner decision on bundle identifier and local signing approach without committing private account details.
+
+
+**Verification:** Run xcodebuild -version and xcodebuild -showsdks with the selected DEVELOPER_DIR; compare API availability against official documentation and SDK declarations.
+
+**Dependencies:** None.
+
+**Files likely touched:** README.md; local-only/toolchain.md.
+
+**Estimated scope:** Small to medium, at most five feature files plus task/changelog bookkeeping.
+
+## Task 2: Minimal reproducible app bundle
+
+- [ ] Complete Task 2.
+
+**Description:** Create the original native app target, shared scheme, Swift Testing target and release metadata convention.
+
+**Acceptance criteria:**
+
+- [ ] Build a menu bar-only bundle with LSUIElement, Swift 6 mode and the approved deployment minimum.
+
+- [ ] Shared scheme runs a meaningful smoke test; local development metadata differs clearly from tagged release metadata.
+
+
+**Verification:** Run the plan build and test commands; inspect built Info.plist and launch/quit the bundle. Record actual commands and signing setup.
+
+**Dependencies:** 1.
+
+**Files likely touched:** NotificationManager.xcodeproj/project.pbxproj; shared NotificationManager.xcscheme; App/NotificationManagerApp.swift; NotificationManagerTests/BootstrapTests.swift; README.md.
+
+**Estimated scope:** Small to medium, at most five feature files plus task/changelog bookkeeping.
+
+
+## Checkpoint A: after Tasks 1–2
+
+- [ ] Relevant tests and build pass, or setup blockers are explicitly recorded.
+- [ ] Runtime evidence and remaining manual checks are recorded without personal content.
+- [ ] Focused review finds no unnecessary dependencies, duplication, retained data or speculative abstractions.
+- [ ] Owner reviews concrete results before the next pair of tasks.
+
+## Task 3: Reachable menu and independent windows
+
+- [ ] Complete Task 3.
+
+**Description:** Deliver menu controls, single-instance Settings/probe placeholder windows, About and explicit Quit.
+
+**Acceptance criteria:**
+
+- [ ] Cold launch shows no window or Dock icon; menu text states that no automation exists.
+
+- [ ] Repeated window requests focus the same window; closing Settings preserves the app; Quit exits.
+
+
+**Verification:** Test shell transitions; build and manually exercise keyboard access, reopen, relaunch and Quit in the built app.
+
+**Dependencies:** 2.
+
+**Files likely touched:** App/NotificationManagerApp.swift; App/ShellState.swift; App/SettingsView.swift; App/AboutView.swift; NotificationManagerTests/ShellStateTests.swift.
+
+**Estimated scope:** Small to medium, at most five feature files plus task/changelog bookkeeping.
+
+## Task 4: Bounded traversal with a fake reader
+
+- [ ] Complete Task 4.
+
+**Description:** Define typed reports and a minimal reader boundary, then exercise the traversal without live personal data.
+
+**Acceptance criteria:**
+
+- [ ] Depth, node, child, string and time limits produce explicit partial results; repeats and absent/wrongly typed values are handled.
+
+- [ ] Serial worker design confines reader references; cancellation and one-run limits are testable without unsafe concurrency opt-outs.
+
+
+**Verification:** Use fake trees and a controllable clock for every cap, cycles, cancellation, timeout, missing values and concurrent-start rejection; run build/tests in Swift 6 mode.
+
+**Dependencies:** 3.
+
+**Files likely touched:** Probe/ProbeReport.swift; Probe/ProbeReader.swift; Probe/ProbeTraversal.swift; NotificationManagerTests/ProbeTraversalTests.swift.
+
+**Estimated scope:** Small to medium, at most five feature files plus task/changelog bookkeeping.
+
+
+## Checkpoint B: after Tasks 3–4
+
+- [ ] Relevant tests and build pass, or setup blockers are explicitly recorded.
+- [ ] Runtime evidence and remaining manual checks are recorded without personal content.
+- [ ] Focused review finds no unnecessary dependencies, duplication, retained data or speculative abstractions.
+- [ ] Owner reviews concrete results before the next pair of tasks.
+
+## Task 5: Permission and target-scoped read adapter
+
+- [ ] Complete Task 5.
+
+**Description:** Implement only the approved AX read surface and verified Notification Center process discovery.
+
+**Acceptance criteria:**
+
+- [ ] Trust checks do not prompt; only a dedicated user action can request the system prompt; ambiguous/missing ownership fails closed.
+
+- [ ] Type-checked CF reads use bounded child ranges and client timeouts; no mutation, events, global tree traversal or database access exists.
+
+
+**Verification:** Test adapter error mapping and target ambiguity with fixtures; audit each AX call against the approved allowlist; manually verify denied permission and process identity without notification content.
+
+**Dependencies:** 4.
+
+**Files likely touched:** Probe/AccessibilityReader.swift; Probe/NotificationCenterTarget.swift; Probe/AccessibilityTrust.swift; NotificationManagerTests/AccessibilityReaderTests.swift; NotificationManagerTests/TargetTests.swift.
+
+**Estimated scope:** Small to medium, at most five feature files plus task/changelog bookkeeping.
+
+## Task 6: Manual structural probe experience
+
+- [ ] Complete Task 6.
+
+**Description:** Connect Run/Cancel to the worker and display typed status and sanitized capability evidence.
+
+**Acceptance criteria:**
+
+- [ ] No reads start before Run or on trust grant, startup or resume; only one run is allowed.
+
+- [ ] Close, Quit, Cancel and in-memory Pause stop scheduling reads and discard stale completions; slow calls leave the UI responsive.
+
+- [ ] Structural mode contains no arbitrary notification strings; result states distinguish unavailable, unsupported, failed and partial.
+
+
+**Verification:** Test stale completion races, pause/start rejection and cancellation; manually test empty/open/closed Notification Center and slow-reader responsiveness. Record sanitized feasibility evidence privately.
+
+**Dependencies:** 5.
+
+**Files likely touched:** Probe/ProbeController.swift; Probe/ProbeView.swift; App/NotificationManagerApp.swift; NotificationManagerTests/ProbeControllerTests.swift.
+
+**Estimated scope:** Small to medium, at most five feature files plus task/changelog bookkeeping.
+
+
+## Checkpoint C: after Tasks 5–6
+
+- [ ] Relevant tests and build pass, or setup blockers are explicitly recorded.
+- [ ] Runtime evidence and remaining manual checks are recorded without personal content.
+- [ ] Focused review finds no unnecessary dependencies, duplication, retained data or speculative abstractions.
+- [ ] Owner reviews concrete results before the next pair of tasks.
+
+## Task 7: Per-run ephemeral content inspection
+
+- [ ] Complete Task 7.
+
+**Description:** Add explicit opt-in inspection needed to assess source/item/time/grouping evidence while keeping it out of sanitized reports.
+
+**Acceptance criteria:**
+
+- [ ] Fresh opt-in is required per run; content clears on close/reset and does not enter report serialization or logs.
+
+- [ ] Observed text is labeled as evidence rather than treated as stable identity or proof of dismiss semantics.
+
+
+**Verification:** Inject distinctive synthetic sentinel strings and verify lifecycle clearing and report exclusion; manually inspect only user-prepared synthetic items.
+
+**Dependencies:** 6.
+
+**Files likely touched:** Probe/ProbeView.swift; Probe/ProbeController.swift; Probe/EphemeralContent.swift; Probe/AccessibilityReader.swift; NotificationManagerTests/ContentPrivacyTests.swift.
+
+**Estimated scope:** Small to medium, at most five feature files plus task/changelog bookkeeping.
+
+## Task 8: Previewed sanitized report export
+
+- [ ] Complete Task 8.
+
+**Description:** Provide explicit export of structural metadata and typed outcomes only, using the system save panel.
+
+**Acceptance criteria:**
+
+- [ ] Preview displays exactly the sanitized payload; save is user initiated and cancellation writes nothing.
+
+- [ ] Export excludes raw identifiers, links, text, arbitrary AX strings and free-form errors; no raw dump option exists.
+
+
+**Verification:** Run sentinel tests across every serialized field and export failure/cancel tests; inspect a synthetic saved report in local-only/ and verify no network activity is introduced.
+
+**Dependencies:** 7.
+
+**Files likely touched:** Probe/ReportExport.swift; Probe/ProbeView.swift; NotificationManagerTests/ReportExportTests.swift.
+
+**Estimated scope:** Small to medium, at most five feature files plus task/changelog bookkeeping.
+
+
+## Checkpoint D: after Tasks 7–8
+
+- [ ] Relevant tests and build pass, or setup blockers are explicitly recorded.
+- [ ] Runtime evidence and remaining manual checks are recorded without personal content.
+- [ ] Focused review finds no unnecessary dependencies, duplication, retained data or speculative abstractions.
+- [ ] Owner reviews concrete results before the next pair of tasks.
+
+## Task 9: Persistent pause and optional Dock visibility
+
+- [ ] Complete Task 9.
+
+**Description:** Complete Settings persistence and activation-policy behavior while retaining menu access.
+
+**Acceptance criteria:**
+
+- [ ] Pause survives restart, blocks new runs and cancels active work without enabling any automatic feature on resume.
+
+- [ ] Dock preference persists only after successful change; failures are visible and Settings/menu remain reachable.
+
+
+**Verification:** Test preference success/failure and restart transitions; manually toggle both policies with Settings open and relaunch in each state.
+
+**Dependencies:** 6.
+
+**Files likely touched:** App/ShellState.swift; App/SettingsView.swift; App/DockPolicy.swift; Probe/ProbeController.swift; NotificationManagerTests/SettingsTests.swift.
+
+**Estimated scope:** Small to medium, at most five feature files plus task/changelog bookkeeping.
+
+## Task 10: System-managed login launch
+
+- [ ] Complete Task 10.
+
+**Description:** Expose the real SMAppService status and implement user-requested registration changes.
+
+**Acceptance criteria:**
+
+- [ ] UI represents actual enabled, disabled, approval-required, unavailable and error states and refreshes on activation.
+
+- [ ] No custom launch agent, privileged helper or stored Boolean substitutes for system registration status.
+
+
+**Verification:** Test all service outcomes via a small fake; verify signed local bundle enable/disable and owner-operated logout/login. Mark any unavailable verification pending.
+
+**Dependencies:** 9.
+
+**Files likely touched:** App/LoginLaunchService.swift; App/SettingsView.swift; NotificationManagerTests/LoginLaunchTests.swift.
+
+**Estimated scope:** Small to medium, at most five feature files plus task/changelog bookkeeping.
+
+
+## Checkpoint E: after Tasks 9–10
+
+- [ ] Relevant tests and build pass, or setup blockers are explicitly recorded.
+- [ ] Runtime evidence and remaining manual checks are recorded without personal content.
+- [ ] Focused review finds no unnecessary dependencies, duplication, retained data or speculative abstractions.
+- [ ] Owner reviews concrete results before the next pair of tasks.
+
+## Task 11: Offline in-app release information
+
+- [ ] Complete Task 11.
+
+**Description:** Bundle the canonical changelog and display accessible selectable text with version/build metadata.
+
+**Acceptance criteria:**
+
+- [ ] Built changelog matches root CHANGELOG.md without a manually edited duplicate; missing-resource fallback is clear.
+
+- [ ] What’s New reuses one window and works offline; About version/build matches the documented release convention.
+
+
+**Verification:** Test resource loading and fallback; compare bundled bytes with the root file and inspect the window with keyboard and VoiceOver.
+
+**Dependencies:** 2, 3.
+
+**Files likely touched:** NotificationManager.xcodeproj/project.pbxproj; App/ChangelogView.swift; App/NotificationManagerApp.swift; NotificationManagerTests/ChangelogTests.swift.
+
+**Estimated scope:** Small to medium, at most five feature files plus task/changelog bookkeeping.
+
+## Task 12: Feasibility matrix and release review
+
+- [ ] Complete Task 12.
+
+**Description:** Complete target-Mac QA, simplify the implementation and publish only a sanitized readiness summary.
+
+**Acceptance criteria:**
+
+- [ ] Record denied/granted/revoked permission, grouped/expanded synthetic items, multiple sources, timestamps, cancellation and limit behavior with exact OS/build.
+
+- [ ] Review keyboard/VoiceOver, light/dark/increased contrast, lifecycle, privacy, C lifetimes, concurrency and unnecessary abstractions; fixes become separate small tasks if needed.
+
+- [ ] All approved spec criteria have evidence or explicit pending status; native cleanup stays disabled; tag only a reviewed milestone and make no unsupported compatibility claim.
+
+
+**Verification:** Run full build/tests and read-only API audit; review sanitized staged files and clean diff; verify remote before publishing. User-operated permission/logout steps remain pending until observed.
+
+**Dependencies:** 7, 8, 9, 10, 11.
+
+**Files likely touched:** docs/feasibility.md; README.md; CHANGELOG.md; tasks/todo.md; local-only/runtime-qa.md.
+
+**Estimated scope:** Small to medium, at most five feature files plus task/changelog bookkeeping.
+
+
+## Checkpoint F: after Tasks 11–12
+
+- [ ] Relevant tests and build pass, or setup blockers are explicitly recorded.
+- [ ] Runtime evidence and remaining manual checks are recorded without personal content.
+- [ ] Focused review finds no unnecessary dependencies, duplication, retained data or speculative abstractions.
+- [ ] Owner reviews concrete results before the next pair of tasks.
