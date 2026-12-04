@@ -1,6 +1,6 @@
 # Implementation plan: menu bar shell and early read-only probe
 
-Status: Draft for review, 2026-12-04. Both module specifications are approved. No app code exists. Task tracking: [todo.md](todo.md).
+Status: Approved by the project owner on 2026-12-04. Task 1 complete; Task 2 bootstrap built and tested. Interactive QA and Checkpoint A review pending. Task tracking: [todo.md](todo.md).
 
 ## Outcome and scope
 

@@ -1,20 +1,22 @@
 # Implementation tasks
 
-Status: Awaiting plan approval. No implementation task has started.
+Status: Plan approved on 2026-12-04. Task 1 complete. Task 2 bootstrap builds and passes tests; interactive menu/Quit QA and owner Checkpoint A review remain pending.
 
 Use the build/test commands in [plan.md](plan.md). Feature paths below are relative to NotificationManager/ unless rooted at the repository level. Each task includes a focused simplicity review and any applicable changelog update.
 
 ## Task 1: Toolchain and local app identity
 
-- [ ] Complete Task 1.
+- [x] Complete Task 1.
 
 **Description:** Inspect installed Xcode/SDKs and supported signing options; settle the local bundle configuration before creating the app.
 
 **Acceptance criteria:**
 
-- [ ] Record actual Xcode, SDK, Swift and OS versions, or a concrete setup blocker.
+- [x] Record actual Xcode, SDK, Swift and OS versions, or a concrete setup blocker.
+  - Xcode 27.2 (27B52), macOS SDK 27.2, Swift 6.4.2; host macOS 27.2.1 (26B131). Use per-command DEVELOPER_DIR; system selection remains unchanged.
 
-- [ ] Obtain owner decision on bundle identifier and local signing approach without committing private account details.
+- [x] Obtain owner decision on bundle identifier and local signing approach without committing private account details.
+  - Owner selected existing Apple Development identity; com.chrstphr84.notification-manager accepted with the approved plan. Local signing configuration lives in ignored local-only/Signing.xcconfig.
 
 
 **Verification:** Run xcodebuild -version and xcodebuild -showsdks with the selected DEVELOPER_DIR; compare API availability against official documentation and SDK declarations.
@@ -33,9 +35,10 @@ Use the build/test commands in [plan.md](plan.md). Feature paths below are relat
 
 **Acceptance criteria:**
 
-- [ ] Build a menu bar-only bundle with LSUIElement, Swift 6 mode and the approved deployment minimum.
+- [x] Build a menu bar-only bundle with LSUIElement, Swift 6 mode and the approved deployment minimum.
 
-- [ ] Shared scheme runs a meaningful smoke test; local development metadata differs clearly from tagged release metadata.
+- [x] Shared scheme runs a meaningful smoke test; local development metadata differs clearly from tagged release metadata.
+  - Two hosted Swift Testing checks passed. Generated plist initially omitted custom metadata; explicit input plist fixes it. Signature verified. Interactive launch/menu/Quit check remains pending.
 
 
 **Verification:** Run the plan build and test commands; inspect built Info.plist and launch/quit the bundle. Record actual commands and signing setup.
@@ -49,9 +52,9 @@ Use the build/test commands in [plan.md](plan.md). Feature paths below are relat
 
 ## Checkpoint A: after Tasks 1–2
 
-- [ ] Relevant tests and build pass, or setup blockers are explicitly recorded.
-- [ ] Runtime evidence and remaining manual checks are recorded without personal content.
-- [ ] Focused review finds no unnecessary dependencies, duplication, retained data or speculative abstractions.
+- [x] Relevant tests and build pass, or setup blockers are explicitly recorded.
+- [x] Runtime evidence and remaining manual checks are recorded without personal content.
+- [x] Focused review finds no unnecessary dependencies, duplication, retained data or speculative abstractions.
 - [ ] Owner reviews concrete results before the next pair of tasks.
 
 ## Task 3: Reachable menu and independent windows

@@ -4,7 +4,7 @@ Exploratory work on a local macOS menu bar utility for notification rules and re
 
 The intention is to reduce notification clutter using explicit, understandable rules, previews, and user control. Feasibility comes first: macOS does not provide general third-party notification management through User Notifications. Accessibility may expose useful Notification Center UI, but its reliability and available information must be measured on the target Mac.
 
-**Status:** approved capability map and specifications; implementation plan awaiting review. No application code, runnable app, or verified notification access yet. No guarantees of compatibility, reliability, delivery, cleanup, or future features. Do not rely on this project for important alerts.
+**Status:** approved capability map and specifications; implementation plan approved; minimal signed menu bar bootstrap builds and passes two bundle tests. The bootstrap contains an exploratory status menu and Quit only. Settings and the Accessibility probe are not implemented. Notification access is unverified. No guarantees of compatibility, reliability, delivery, cleanup, or future features. Do not rely on this project for important alerts.
 
 ## Direction
 
@@ -21,7 +21,25 @@ Use Swift 6 language mode with strict concurrency checking, SwiftUI, and small A
 
 Use Agent Skills for specification, planning, incremental development, testing, review, and versioning. Review each milestone for unnecessary dependencies, abstractions, duplication, polling, and retained data. Record meaningful user-facing changes in [CHANGELOG.md](CHANGELOG.md), which the future app will bundle for offline display.
 
-No build or test command exists yet. The specs define the proposed Xcode project and commands to establish during implementation. The target Mac reports macOS 27.2.1 and Swift 6.4.2; the active developer directory currently selects Command Line Tools rather than full Xcode. Build and runtime verification remain pending.
+The target Mac runs macOS 27.2.1. Verified toolchain: Xcode 27.2 (27B52), macOS SDK 27.2, Swift 6.4.2. Keep signing team details in ignored `local-only/Signing.xcconfig`:
+
+```xcconfig
+DEVELOPMENT_TEAM = YOUR_LOCAL_TEAM_ID
+CODE_SIGN_IDENTITY = Apple Development
+CODE_SIGN_STYLE = Manual
+```
+
+Build and test using full Xcode without changing the system developer selection:
+
+```sh
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project NotificationManager.xcodeproj -scheme NotificationManager -configuration Debug -destination 'platform=macOS,arch=arm64' -derivedDataPath build -xcconfig local-only/Signing.xcconfig build
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project NotificationManager.xcodeproj -scheme NotificationManager -configuration Debug -destination 'platform=macOS,arch=arm64' -derivedDataPath build -xcconfig local-only/Signing.xcconfig test
+open build/Build/Products/Debug/NotificationManager.app
+```
+
+The bundle identifier is `com.chrstphr84.notification-manager`. Default version is 0.1.0, build 1, with `NMBuildLabel=development`. For future tagged release builds, verify a clean checkout at the intended annotated tag, then pass `NM_BUILD_LABEL` equal to that tag, `MARKETING_VERSION` equal to its numeric version, and a monotonically increasing `CURRENT_PROJECT_VERSION`. Documentation-only tags do not produce release binaries. Do not claim a release build from an untagged or dirty checkout. No release automation exists yet.
+
+The two Swift Testing checks validate the built app's menu-bar-only configuration, bundle identity and development metadata. Tests passed on this Mac; interactive menu appearance and Quit QA remain pending after an interrupted inspection. macOS 14 is the deployment minimum, not a tested compatibility claim. No AX calls, network requests, permission prompts or automation are present in the bootstrap.
 
 ## Private working files
 
