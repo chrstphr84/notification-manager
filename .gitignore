@@ -1,0 +1,21 @@
+# Private working material: never stage this directory.
+/local-only/
+
+# macOS and Swift/Xcode build output
+.DS_Store
+.build/
+.swiftpm/
+DerivedData/
+build/
+*.xcuserstate
+xcuserdata/
+*.xcarchive
+*.dSYM/
+
+# Credentials and local configuration
+.env
+.env.*
+!.env.example
+*.p12
+*.p8
+*.mobileprovision
