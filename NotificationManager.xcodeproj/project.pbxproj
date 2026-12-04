@@ -1,5 +1,21 @@
 // !$*UTF8*$!
 { archiveVersion = 1; classes = {}; objectVersion = 56; objects = {
+EB62794AD7332E6D1BD3ED18 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "../../NotificationManager/Probe/ProbeWorker.swift"; sourceTree = "<group>"; };
+1D7B1A552E60794DD2C0BAA1 = { isa = PBXBuildFile; fileRef = EB62794AD7332E6D1BD3ED18; };
+7979F4D58A499F7D60D6A81C = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "../../NotificationManager/Probe/ProbeTraversal.swift"; sourceTree = "<group>"; };
+67C1C2902E64995F6F0742A5 = { isa = PBXBuildFile; fileRef = 7979F4D58A499F7D60D6A81C; };
+1DAE632F9D7BEADE03A05F69 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "../../NotificationManager/Probe/ProbeReader.swift"; sourceTree = "<group>"; };
+123778CE952DBF577D5BF6EC = { isa = PBXBuildFile; fileRef = 1DAE632F9D7BEADE03A05F69; };
+DF0897ADE2DBED44D218A4B7 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "../../NotificationManager/Probe/ProbeReport.swift"; sourceTree = "<group>"; };
+43F87ACB561276B69292F6B9 = { isa = PBXBuildFile; fileRef = DF0897ADE2DBED44D218A4B7; };
+E596043FD720079CC246A207 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ProbeTraversalTests.swift"; sourceTree = "<group>"; };
+9AC1C4A0EC47304DFAE8FD2F = { isa = PBXBuildFile; fileRef = E596043FD720079CC246A207; };
+F4893EFE9A48BA7A1D5E3406 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "../../NotificationManager/App/ShellView.swift"; sourceTree = "<group>"; };
+19325D5C99AF0E01A1C1B40A = { isa = PBXBuildFile; fileRef = F4893EFE9A48BA7A1D5E3406; };
+1E8B3700595705F05C9E190C = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "../../NotificationManager/App/ShellWindows.swift"; sourceTree = "<group>"; };
+ED72CBC7C210B80EB25BE95F = { isa = PBXBuildFile; fileRef = 1E8B3700595705F05C9E190C; };
+11F7C52BAA8C6A70E58E3D05 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShellWindowsTests.swift"; sourceTree = "<group>"; };
+C49686A01B2B1ED43F928BF7 = { isa = PBXBuildFile; fileRef = 11F7C52BAA8C6A70E58E3D05; };
 000000000000000000000006 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationManagerApp.swift; sourceTree = "<group>"; };
 000000000000000000000007 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BootstrapTests.swift; sourceTree = "<group>"; };
 000000000000000000000008 = { isa = PBXFileReference; explicitFileType = wrapper.application; path = NotificationManager.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -7,11 +23,11 @@
 00000000000000000000000A = { isa = PBXBuildFile; fileRef = 000000000000000000000006; };
 00000000000000000000000B = { isa = PBXBuildFile; fileRef = 000000000000000000000007; };
 000000000000000000000002 = { isa = PBXGroup; children = (000000000000000000000004, 000000000000000000000005, 000000000000000000000003); sourceTree = "<group>"; };
-000000000000000000000004 = { isa = PBXGroup; children = (000000000000000000000006); path = "NotificationManager/App"; sourceTree = "<group>"; };
-000000000000000000000005 = { isa = PBXGroup; children = (000000000000000000000007); path = "NotificationManagerTests"; sourceTree = "<group>"; };
+000000000000000000000004 = { isa = PBXGroup; children = (EB62794AD7332E6D1BD3ED18, 7979F4D58A499F7D60D6A81C, 1DAE632F9D7BEADE03A05F69, DF0897ADE2DBED44D218A4B7, F4893EFE9A48BA7A1D5E3406, 1E8B3700595705F05C9E190C, 000000000000000000000006); path = "NotificationManager/App"; sourceTree = "<group>"; };
+000000000000000000000005 = { isa = PBXGroup; children = (E596043FD720079CC246A207, 11F7C52BAA8C6A70E58E3D05, 000000000000000000000007); path = "NotificationManagerTests"; sourceTree = "<group>"; };
 000000000000000000000003 = { isa = PBXGroup; children = (000000000000000000000008, 000000000000000000000009); name = Products; sourceTree = "<group>"; };
-00000000000000000000000C = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (00000000000000000000000A); runOnlyForDeploymentPostprocessing = 0; };
-00000000000000000000000D = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (00000000000000000000000B); runOnlyForDeploymentPostprocessing = 0; };
+00000000000000000000000C = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (1D7B1A552E60794DD2C0BAA1, 67C1C2902E64995F6F0742A5, 123778CE952DBF577D5BF6EC, 43F87ACB561276B69292F6B9, 19325D5C99AF0E01A1C1B40A, ED72CBC7C210B80EB25BE95F, 00000000000000000000000A); runOnlyForDeploymentPostprocessing = 0; };
+00000000000000000000000D = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (9AC1C4A0EC47304DFAE8FD2F, C49686A01B2B1ED43F928BF7, 00000000000000000000000B); runOnlyForDeploymentPostprocessing = 0; };
 00000000000000000000000E = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 00000000000000000000000F = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 000000000000000000000010 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };

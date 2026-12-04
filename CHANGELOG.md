@@ -2,6 +2,16 @@
 
 Human-readable project changes. The application will bundle this file and display it offline; documentation milestones are not app releases.
 
+## 0.1.0-shell.1 — 2026-12-04
+
+Development checkpoint; manual menu/keyboard/Quit QA remains pending. No live Accessibility reader yet.
+
+### Added
+- Independent Settings, About and probe placeholder windows, with menu commands and in-memory pause.
+- Synthetic read-only traversal core with depth, node, child and time bounds, typed failures and cycle detection.
+- Dedicated serial worker, cancellation between reads and overlapping-run rejection.
+- Window lifecycle and synthetic traversal tests; 13 tests pass.
+
 ## 0.1.0-bootstrap.1 — 2026-12-04
 
 Development checkpoint; interactive menu appearance and manual Quit verification pending.

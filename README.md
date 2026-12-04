@@ -4,7 +4,7 @@ Exploratory work on a local macOS menu bar utility for notification rules and re
 
 The intention is to reduce notification clutter using explicit, understandable rules, previews, and user control. Feasibility comes first: macOS does not provide general third-party notification management through User Notifications. Accessibility may expose useful Notification Center UI, but its reliability and available information must be measured on the target Mac.
 
-**Status:** approved capability map and specifications; implementation plan approved; minimal signed menu bar bootstrap builds and passes two bundle tests. The bootstrap contains an exploratory status menu and Quit only. Settings and the Accessibility probe are not implemented. Notification access is unverified. No guarantees of compatibility, reliability, delivery, cleanup, or future features. Do not rely on this project for important alerts.
+**Status:** approved capability map and specifications; implementation plan approved; signed menu bar shell and synthetic probe core build and pass 13 tests. The app contains menu commands, independent Settings and About windows, in-memory pause, and explanatory placeholders for the probe and changelog viewer. The bounded probe core is tested with synthetic data only; no live Accessibility reader exists. Notification access is unverified. No guarantees of compatibility, reliability, delivery, cleanup, or future features. Do not rely on this project for important alerts.
 
 ## Direction
 
@@ -39,7 +39,7 @@ open build/Build/Products/Debug/NotificationManager.app
 
 The bundle identifier is `com.chrstphr84.notification-manager`. Default version is 0.1.0, build 1, with `NMBuildLabel=development`. For future tagged release builds, verify a clean checkout at the intended annotated tag, then pass `NM_BUILD_LABEL` equal to that tag, `MARKETING_VERSION` equal to its numeric version, and a monotonically increasing `CURRENT_PROJECT_VERSION`. Documentation-only tags do not produce release binaries. Do not claim a release build from an untagged or dirty checkout. No release automation exists yet.
 
-The two Swift Testing checks validate the built app's menu-bar-only configuration, bundle identity and development metadata. Tests passed on this Mac; interactive menu appearance and Quit QA remain pending after an interrupted inspection. macOS 14 is the deployment minimum, not a tested compatibility claim. No AX calls, network requests, permission prompts or automation are present in the bootstrap.
+The 13 Swift Testing tests cover bundle configuration, independent window reuse, pause state, traversal limits, typed failures, cycle detection and worker cancellation/overlap. Tests passed on this Mac; manual menu, keyboard, VoiceOver, appearance and Quit QA remain pending. See [Checkpoint B evidence](docs/checkpoint-b.md). macOS 14 is the deployment minimum, not a tested compatibility claim. No AX calls, network requests, permission prompts or automation are present in the bootstrap.
 
 ## Private working files
 

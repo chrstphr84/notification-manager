@@ -1,6 +1,6 @@
 # Implementation tasks
 
-Status: Plan approved on 2026-12-04. Task 1 complete. Task 2 bootstrap builds and passes tests; interactive menu/Quit QA and owner Checkpoint A review remain pending.
+Status: Plan approved on 2026-12-04. Checkpoint A approved by the owner on 2026-12-04. Tasks 3–4 implemented and tested; Checkpoint B and manual UI QA pending. Earlier manual launch/Quit QA remains open.
 
 Use the build/test commands in [plan.md](plan.md). Feature paths below are relative to NotificationManager/ unless rooted at the repository level. Each task includes a focused simplicity review and any applicable changelog update.
 
@@ -55,7 +55,7 @@ Use the build/test commands in [plan.md](plan.md). Feature paths below are relat
 - [x] Relevant tests and build pass, or setup blockers are explicitly recorded.
 - [x] Runtime evidence and remaining manual checks are recorded without personal content.
 - [x] Focused review finds no unnecessary dependencies, duplication, retained data or speculative abstractions.
-- [ ] Owner reviews concrete results before the next pair of tasks.
+- [x] Owner reviews concrete results before the next pair of tasks. Approved 2026-12-04; manual QA remains explicitly pending.
 
 ## Task 3: Reachable menu and independent windows
 
@@ -70,6 +70,8 @@ Use the build/test commands in [plan.md](plan.md). Feature paths below are relat
 - [ ] Repeated window requests focus the same window; closing Settings preserves the app; Quit exits.
 
 
+**Implementation evidence:** Native hosted tests confirm Settings reuse after close, independent windows, and in-memory pause state. Manual menu, keyboard, relaunch and Quit checks remain pending.
+
 **Verification:** Test shell transitions; build and manually exercise keyboard access, reopen, relaunch and Quit in the built app.
 
 **Dependencies:** 2.
@@ -80,15 +82,15 @@ Use the build/test commands in [plan.md](plan.md). Feature paths below are relat
 
 ## Task 4: Bounded traversal with a fake reader
 
-- [ ] Complete Task 4.
+- [x] Complete Task 4 (synthetic core only).
 
 **Description:** Define typed reports and a minimal reader boundary, then exercise the traversal without live personal data.
 
 **Acceptance criteria:**
 
-- [ ] Depth, node, child, string and time limits produce explicit partial results; repeats and absent/wrongly typed values are handled.
+- [x] Depth, node, child and time limits produce explicit partial results; repeats and typed attribute failures are handled. String-summary limits are tested without retaining strings; the live adapter must propagate string truncation when content inspection is added.
 
-- [ ] Serial worker design confines reader references; cancellation and one-run limits are testable without unsafe concurrency opt-outs.
+- [x] Serial worker design confines reader references; cancellation and one-run limits are tested without unsafe concurrency opt-outs.
 
 
 **Verification:** Use fake trees and a controllable clock for every cap, cycles, cancellation, timeout, missing values and concurrent-start rejection; run build/tests in Swift 6 mode.
@@ -102,9 +104,9 @@ Use the build/test commands in [plan.md](plan.md). Feature paths below are relat
 
 ## Checkpoint B: after Tasks 3–4
 
-- [ ] Relevant tests and build pass, or setup blockers are explicitly recorded.
-- [ ] Runtime evidence and remaining manual checks are recorded without personal content.
-- [ ] Focused review finds no unnecessary dependencies, duplication, retained data or speculative abstractions.
+- [x] Relevant tests and build pass, or setup blockers are explicitly recorded. 13 tests passed on the target Mac.
+- [x] Runtime evidence and remaining manual checks are recorded without personal content. See docs/checkpoint-b.md.
+- [x] Focused review finds no unnecessary dependencies, duplication, retained data or speculative abstractions. See docs/checkpoint-b.md.
 - [ ] Owner reviews concrete results before the next pair of tasks.
 
 ## Task 5: Permission and target-scoped read adapter

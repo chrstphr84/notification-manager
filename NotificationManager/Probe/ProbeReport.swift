@@ -1,0 +1,40 @@
+import Foundation
+
+enum ProbeRole: Sendable { case application, group, item, other }
+enum ProbeFailure: Error, Sendable { case unavailable, wrongType, timeout, staleElement, targetExited, permissionRevoked, repeatedElement, invalidResponse, unknown }
+enum ProbeLimit: Sendable { case nodes, depth, children, deadline }
+enum ProbeStatus: Sendable { case completed, partial, cancelled, failed }
+
+struct ProbeReport: Sendable {
+    var status: ProbeStatus = .completed
+    var visitedCount = 0
+    var limitsReached: Set<ProbeLimit> = []
+    var failures: Set<ProbeFailure> = []
+}
+
+struct ProbeLimits: Sendable {
+    let maxNodes: Int
+    let maxDepth: Int
+    let maxChildren: Int
+    let seconds: Double
+
+    init(maxNodes: Int = 1_000, maxDepth: Int = 20, maxChildren: Int = 100, seconds: Double = 10) {
+        self.maxNodes = min(max(maxNodes, 0), 1_000)
+        self.maxDepth = min(max(maxDepth, 0), 20)
+        self.maxChildren = min(max(maxChildren, 0), 100)
+        self.seconds = seconds.isFinite ? min(max(seconds, 0), 10) : 10
+    }
+}
+
+/// Only counts are retained. Scalar limits avoid traversing arbitrarily large grapheme clusters.
+struct ProbeStringSummary: Sendable {
+    let scalarCount: Int
+    let isTruncated: Bool
+
+    init(_ value: String, limit: Int = 4_096) {
+        let cap = min(max(limit, 0), 4_096)
+        let count = value.unicodeScalars.prefix(cap + 1).count
+        scalarCount = min(count, cap)
+        isTruncated = count > cap
+    }
+}
