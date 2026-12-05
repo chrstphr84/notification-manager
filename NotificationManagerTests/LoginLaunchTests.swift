@@ -28,7 +28,7 @@ private final class FakeLoginService: LoginLaunchService {
 
 @MainActor
 struct LoginLaunchTests {
-    @Test(arguments: [LoginLaunchStatus.disabled, .enabled, .requiresApproval, .unavailable, .unknown])
+    @Test(arguments: [LoginLaunchStatus.disabled, .enabled, .requiresApproval, .notFound, .unknown])
     func refreshesActualStateWithoutRegistering(status: LoginLaunchStatus) {
         let service = FakeLoginService()
         let controller = LoginLaunchController(service: service)
@@ -63,9 +63,19 @@ struct LoginLaunchTests {
         #expect(!controller.isUpdating)
     }
 
-    @Test func unavailableServiceCannotBeEnabled() async {
+    @Test func notFoundServiceAllowsExplicitRegistrationAttempt() async {
         let service = FakeLoginService()
-        service.status = .unavailable
+        service.status = .notFound
+        let controller = LoginLaunchController(service: service)
+        await controller.setEnabled(true)
+        #expect(service.requests == [true])
+        #expect(controller.status == .requiresApproval)
+        #expect(controller.lastChangeFailure == nil)
+    }
+
+    @Test func unknownStatusStillFailsClosed() async {
+        let service = FakeLoginService()
+        service.status = .unknown
         let controller = LoginLaunchController(service: service)
         await controller.setEnabled(true)
         #expect(service.requests.isEmpty)
@@ -90,6 +100,6 @@ struct LoginLaunchTests {
         #expect(SystemLoginLaunchService.map(.notRegistered) == .disabled)
         #expect(SystemLoginLaunchService.map(.enabled) == .enabled)
         #expect(SystemLoginLaunchService.map(.requiresApproval) == .requiresApproval)
-        #expect(SystemLoginLaunchService.map(.notFound) == .unavailable)
+        #expect(SystemLoginLaunchService.map(.notFound) == .notFound)
     }
 }

@@ -1,7 +1,7 @@
 import Observation
 import ServiceManagement
 
-enum LoginLaunchStatus: Sendable { case disabled, enabled, requiresApproval, unavailable, unknown }
+enum LoginLaunchStatus: Sendable { case disabled, enabled, requiresApproval, notFound, unknown }
 enum LoginChangeFailure: Error { case registrationFailed, unregistrationFailed, unavailable }
 
 @MainActor
@@ -19,7 +19,7 @@ struct SystemLoginLaunchService: LoginLaunchService {
         case .notRegistered: return .disabled
         case .enabled: return .enabled
         case .requiresApproval: return .requiresApproval
-        case .notFound: return .unavailable
+        case .notFound: return .notFound
         @unknown default: return .unknown
         }
     }
@@ -54,14 +54,14 @@ final class LoginLaunchController {
     }
 
     var isRegistered: Bool { status == .enabled || status == .requiresApproval }
-    var isAvailable: Bool { status != .unavailable && status != .unknown }
+    var canChangeRegistration: Bool { status != .unknown }
 
     var statusText: String {
         switch status {
         case .disabled: return "Open at Login is off."
         case .enabled: return "Open at Login is enabled by macOS."
         case .requiresApproval: return "Registered, but needs your approval in Login Items before it can launch."
-        case .unavailable: return "macOS could not find this login service. Use a signed app in a stable location."
+        case .notFound: return "macOS has not resolved this login service. Turn on Open at Login to try registering the app; the system result will be shown here."
         case .unknown: return "macOS reported an unrecognized login status. No automatic change was attempted."
         }
     }
@@ -70,7 +70,7 @@ final class LoginLaunchController {
         switch lastChangeFailure {
         case .registrationFailed: return "The last attempt to enable Open at Login failed. Current macOS status is shown above. Check Login Items and try again."
         case .unregistrationFailed: return "The last attempt to disable Open at Login failed. Current macOS status is shown above. Check Login Items and try again."
-        case .unavailable: return "Login launch could not be changed because the service is unavailable."
+        case .unavailable: return "macOS reported an unsupported login state, so no change was attempted."
         case nil: return nil
         }
     }
@@ -81,7 +81,7 @@ final class LoginLaunchController {
         guard !isUpdating else { return }
         refresh()
         lastChangeFailure = nil
-        guard isAvailable else { lastChangeFailure = .unavailable; return }
+        guard canChangeRegistration else { lastChangeFailure = .unavailable; return }
         guard enabled != isRegistered else { return }
         isUpdating = true
         defer { refresh(); isUpdating = false }

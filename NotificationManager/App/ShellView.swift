@@ -24,7 +24,7 @@ struct ShellView: View {
                     Toggle("Open at Login", isOn: Binding(get: { shell.login.isRegistered }, set: { enabled in
                         Task { await shell.login.setEnabled(enabled) }
                     }))
-                    .disabled(shell.login.isUpdating || !shell.login.isAvailable)
+                    .disabled(shell.login.isUpdating || !shell.login.canChangeRegistration)
                     Text(shell.login.statusText)
                     if shell.login.isUpdating {
                         HStack {
