@@ -5,9 +5,11 @@ import Observation
 @Observable
 final class ProbeController {
     enum Phase: String { case idle, running, cancelled, permissionRequired, finished, failed }
-    typealias Operation = @Sendable (ProbeCancellation) async throws -> ProbeReport
+    typealias Operation = @Sendable (ProbeCancellation, Bool) async throws -> ProbeRunResult
 
     private(set) var phase: Phase = .idle
+    var inspectContent = false
+    private(set) var content: [EphemeralContent] = []
     private(set) var report: ProbeReport?
     private(set) var runNumber = 0
     private(set) var completedAt: Date?
@@ -30,8 +32,10 @@ final class ProbeController {
         self.request = request
         permissionGranted = isGranted()
         let worker = ProbeWorker()
-        self.run = run ?? { token in
-            try await worker.run(cancellation: token) { try AccessibilityReader(cancellation: token) }
+        self.run = run ?? { token, includeContent in
+            try await worker.inspect(cancellation: token, includeContent: includeContent) {
+                try AccessibilityReader(cancellation: token, inspectContent: includeContent)
+            }
         }
     }
 
@@ -50,6 +54,9 @@ final class ProbeController {
 
     func start() {
         guard !isRunning, !isPaused else { return }
+        let includeContent = inspectContent
+        inspectContent = false
+        content = []
         report = nil
         completedAt = nil
         recheckPermission()
@@ -65,9 +72,10 @@ final class ProbeController {
         task = Task {
             defer { isRunning = false; token = nil; task = nil }
             do {
-                let result = try await run(cancellation)
+                let result = try await run(cancellation, includeContent)
                 guard runID == id, !cancellation.isCancelled else { return }
-                report = result
+                report = result.report
+                content = includeContent ? result.content : []
                 completedAt = Date()
                 phase = .finished
             } catch {
@@ -79,6 +87,8 @@ final class ProbeController {
 
     func cancel() {
         runID = nil
+        inspectContent = false
+        content = []
         token?.cancel()
         task?.cancel()
         report = nil

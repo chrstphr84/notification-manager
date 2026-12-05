@@ -3,6 +3,7 @@ import os
 /// Created and used exclusively on the serial worker. Elements never cross isolation boundaries.
 protocol ProbeReader: SendableMetatype {
     associatedtype Element: Hashable
+    func contentSnapshot() -> [EphemeralContent]
     func evidence() -> ProbeEvidence
     func root() throws -> Element
     func role(of element: Element) throws -> ProbeRole
@@ -19,5 +20,6 @@ final class ProbeCancellation: Sendable {
 }
 
 extension ProbeReader {
+    func contentSnapshot() -> [EphemeralContent] { [] }
     func evidence() -> ProbeEvidence { ProbeEvidence() }
 }

@@ -2,6 +2,13 @@
 
 Human-readable project changes. The application will bundle this file and display it offline; documentation milestones are not app releases.
 
+## Unreleased
+
+### Added
+- Explicit per-run exposed-content inspection, off by default, with 64-value and 4,096-scalar bounds.
+- Temporary content view cleared on next run, close, pause, cancellation or Clear; no content is part of the structural report.
+- Consent and retention regression tests; 29 tests pass at the content checkpoint.
+
 ## 0.1.0-probe.3 — 2026-12-05
 
 Development build 3. Production target discovery verified on this Mac; live AX traversal remains pending.

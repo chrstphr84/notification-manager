@@ -2,7 +2,7 @@ import Foundation
 
 enum ProbeRole: Sendable { case application, group, item, other }
 enum ProbeFailure: Error, Sendable { case permissionRequired, targetUnavailable, targetIdentityUnavailable, targetIdentityMismatch, ambiguousTarget, unsupported, unavailable, wrongType, timeout, staleElement, targetExited, permissionRevoked, repeatedElement, invalidResponse, unknown }
-enum ProbeLimit: Sendable { case nodes, depth, children, deadline, metadata }
+enum ProbeLimit: Sendable { case nodes, depth, children, deadline, metadata, content }
 enum ProbeStatus: Sendable { case permissionRequired, targetUnavailable, unsupported, completed, partial, cancelled, failed }
 
 struct ProbeReport: Sendable {
@@ -71,5 +71,6 @@ struct ProbeEvidence: Sendable {
     var elementsWithActions = 0
     var possibleDismissActions = 0
     var metadataTruncated = false
+    var contentTruncated = false
     var metadataFailures: Set<ProbeFailure> = []
 }

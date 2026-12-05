@@ -9,15 +9,23 @@ final class AccessibilityReader: ProbeReader {
     private let cancellation: ProbeCancellation
     private let deadline = ProcessInfo.processInfo.systemUptime + 10
     private var summary = ProbeEvidence()
+    private var content: EphemeralContentBuffer
+    private var elementNumber = 0
 
-    init(cancellation: ProbeCancellation) throws {
+    init(cancellation: ProbeCancellation, inspectContent: Bool = false) throws {
         guard AccessibilityTrust.isGranted() else { throw ProbeFailure.permissionRequired }
         target = try NotificationCenterTarget.discover()
         self.cancellation = cancellation
+        content = EphemeralContentBuffer(enabled: inspectContent)
         summary.target = target
     }
 
-    func evidence() -> ProbeEvidence { summary }
+    func contentSnapshot() -> [EphemeralContent] { content.entries }
+    func evidence() -> ProbeEvidence {
+        var evidence = summary
+        evidence.contentTruncated = content.wasTruncated
+        return evidence
+    }
 
     private func beforeRead(_ element: AXUIElement? = nil) throws {
         guard !cancellation.isCancelled else { throw CancellationError() }
@@ -41,13 +49,15 @@ final class AccessibilityReader: ProbeReader {
     func role(of element: AXUIElement) throws -> ProbeRole {
         try beforeRead(element)
         try check(AXUIElementSetMessagingTimeout(element, 1))
-        try inspectNames(element)
+        let names = try inspectNames(element)
         try beforeRead(element)
         var value: CFTypeRef?
         try check(AXUIElementCopyAttributeValue(element, kAXRoleAttribute as CFString, &value))
         guard let value, CFGetTypeID(value) == CFStringGetTypeID(), let role = value as? String else {
             throw ProbeFailure.wrongType
         }
+        elementNumber += 1
+        if content.enabled { try inspectContent(element, names: names) }
         switch role {
         case "AXApplication": return .application
         case "AXGroup": return .group
@@ -80,12 +90,14 @@ final class AccessibilityReader: ProbeReader {
         return unsafeDowncast(value, to: AXUIElement.self)
     }
 
-    private func inspectNames(_ element: AXUIElement) throws {
+    private func inspectNames(_ element: AXUIElement) throws -> Set<String> {
+        var exposed: Set<String> = []
         try beforeRead(element)
         var attributes: CFArray?
         let attributeError = AXUIElementCopyAttributeNames(element, &attributes)
         if attributeError == .success, let attributes {
             let names = boundedNames(attributes)
+            exposed = names
             if names.contains("AXIdentifier") { summary.elementsWithIdentifiers += 1 }
             if !names.isDisjoint(with: ["AXTitle", "AXDescription", "AXValue"]) {
                 summary.elementsWithTextAttributes += 1
@@ -99,6 +111,26 @@ final class AccessibilityReader: ProbeReader {
             if !names.isEmpty { summary.elementsWithActions += 1 }
             summary.possibleDismissActions += names.intersection(["AXClose", "AXDismiss", "AXCancel"]).count
         } else { summary.metadataFailures.insert(Self.failure(for: actionError)) }
+        return exposed
+    }
+
+    private func inspectContent(_ element: AXUIElement, names: Set<String>) throws {
+        for attribute in EphemeralContent.Attribute.allCases where names.contains(attribute.rawValue) {
+            guard !content.isFull else { content.markTruncated(); return }
+            try beforeRead(element)
+            var value: CFTypeRef?
+            let error = AXUIElementCopyAttributeValue(element, attribute.rawValue as CFString, &value)
+            guard error == .success, let value else {
+                summary.metadataFailures.insert(Self.failure(for: error))
+                continue
+            }
+            let text: String?
+            if CFGetTypeID(value) == CFStringGetTypeID() { text = value as? String }
+            else if CFGetTypeID(value) == CFURLGetTypeID(), let url = value as? URL { text = url.absoluteString }
+            else { text = nil }
+            if let text { content.append(element: elementNumber, attribute: attribute, value: text) }
+            // Other legitimate AXValue types are not converted or retained.
+        }
     }
 
     private func boundedNames(_ values: CFArray) -> Set<String> {
@@ -106,7 +138,7 @@ final class AccessibilityReader: ProbeReader {
         if count > 100 { summary.metadataTruncated = true }
         // These APIs expose whole name arrays, with no ranged variant. Inspect at most 100.
         // Preserve only known constants, never free-form names or descriptions.
-        let known: Set<String> = ["AXIdentifier", "AXTitle", "AXDescription", "AXValue", "AXClose", "AXDismiss", "AXCancel", "AXPress"]
+        let known: Set<String> = ["AXIdentifier", "AXTitle", "AXDescription", "AXValue", "AXURL", "AXClose", "AXDismiss", "AXCancel", "AXPress"]
         var names: Set<String> = []
         for index in 0..<min(count, 100) {
             let value = CFArrayGetValueAtIndex(values, index)

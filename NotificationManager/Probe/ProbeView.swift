@@ -20,6 +20,12 @@ struct ProbeView: View {
                 Text("Enable this app in System Settings → Privacy & Security → Accessibility, then recheck. Permission alone does not start a run.")
                     .foregroundStyle(.secondary)
             }
+            Toggle("Inspect exposed content for the next run only", isOn: $probe.inspectContent)
+                .disabled(probe.isRunning)
+            if probe.inspectContent {
+                Text("This may expose notification text, identifiers and links. Use nonsensitive test notifications. Values stay in this window and are excluded from sanitized export.")
+                    .font(.callout)
+            }
             HStack {
                 Button(probe.permissionGranted ? "Run Read-only Probe" : "Check Access & Run") { probe.start() }
                     .disabled(!probe.canRun)
@@ -40,7 +46,21 @@ struct ProbeView: View {
                 Text(statusText)
                     .foregroundStyle(.secondary)
             }
-            Text("Structural mode: notification text, identifiers and descriptions are not read. Reports stay in memory and clear on close. Content inspection and export are not available in this checkpoint.")
+            if !probe.content.isEmpty {
+                DisclosureGroup("Temporary exposed content (\(probe.content.count) values)") {
+                    Text("Observed UI values are evidence only. They do not prove stable item identity, timestamps or safe dismissal.")
+                    ForEach(Array(probe.content.enumerated()), id: \.offset) { _, entry in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Element \(entry.element) · \(entry.attribute.rawValue)\(entry.isTruncated ? " · truncated" : "")")
+                                .font(.caption.bold())
+                            Text(verbatim: entry.text)
+                                .font(.system(.body, design: .monospaced))
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+            }
+            Text("Default runs inspect structure only. Optional content stays in memory and clears on close, pause, Clear, or the next run. Native cleanup remains disabled.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
         }
