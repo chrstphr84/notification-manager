@@ -61,7 +61,7 @@ Use the build/test commands in [plan.md](plan.md). Feature paths below are relat
 
 - [ ] Complete Task 3.
 
-**Description:** Deliver menu controls, single-instance Settings/probe placeholder windows, About and explicit Quit.
+**Description:** Deliver menu controls, one main window with General/Probe/What’s New tabs, separate About and explicit Quit (owner-requested consolidation, 2026-12-05).
 
 **Acceptance criteria:**
 
@@ -70,7 +70,7 @@ Use the build/test commands in [plan.md](plan.md). Feature paths below are relat
 - [ ] Repeated window requests focus the same window; closing Settings preserves the app; Quit exits.
 
 
-**Implementation evidence:** Native hosted tests confirm Settings reuse after close, independent windows, and in-memory pause state. Manual menu, keyboard, relaunch and Quit checks remain pending.
+**Implementation evidence:** Native hosted tests confirm main-window reuse after close, tab routing, separate About, rapid selection and pause state. Live tab switching was verified in build 6. Manual menu, keyboard, relaunch and Quit checks remain pending.
 
 **Verification:** Test shell transitions; build and manually exercise keyboard access, reopen, relaunch and Quit in the built app.
 
@@ -251,7 +251,7 @@ Use the build/test commands in [plan.md](plan.md). Feature paths below are relat
 - [x] No custom launch agent, privileged helper or stored Boolean substitutes for system registration status.
 
 
-**Implementation evidence:** Native enum mapping, fake approval/error cases and overlapping-request tests pass. Real registration and logout/login remain manual QA; no real registration was changed.
+**Implementation evidence:** Native enum mapping, fake approval/error cases and overlapping-request tests pass. Build 6 permits an explicit attempt from the native not-found state; the enabled control was observed live. Real registration and logout/login remain manual QA; no real registration was changed.
 
 **Verification:** Test all service outcomes via a small fake; verify signed local bundle enable/disable and owner-operated logout/login. Mark any unavailable verification pending.
 
@@ -320,3 +320,12 @@ Use the build/test commands in [plan.md](plan.md). Feature paths below are relat
 - [ ] Runtime evidence and remaining manual checks are recorded without personal content.
 - [ ] Focused review finds no unnecessary dependencies, duplication, retained data or speculative abstractions.
 - [ ] Owner reviews concrete results before the next pair of tasks.
+
+## Owner-reported shell remediation — 2026-12-05
+
+- [x] Record owner verification that Show in Dock works both ways.
+- [x] Consolidate General/Probe/What’s New in one native window; keep About separate and disable automatic window tabbing.
+- [x] Test last-selection routing and clearing on leaving Probe; defer presentation past menu tracking in default run-loop mode.
+- [x] Fix not-found login state dead end; test explicit register attempt and unknown-state rejection without mutating real registration.
+- [x] Verify 44 tests, signature, live tab switching and enabled login control. See docs/checkpoint-e.md.
+- [ ] Owner retests status-menu first-click sequence and real login registration. These remain open; prior checkpoint approval is not assumed from bug feedback.

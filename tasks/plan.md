@@ -78,3 +78,9 @@ Checkpoint reviews are recorded in todo.md. Human review is required before cros
 Task 1 must identify full Xcode availability and settle a bundle identifier and local signing approach with the owner, as required by the approved shell spec. Inventory first so any question is concrete. Proposed bundle identifier for review: `com.chrstphr84.notification-manager`; no identifier or developer account has been registered. Accessibility consent remains an explicit app action by the user. Distribution and App Store/sandbox eligibility remain deferred.
 
 Approval of this plan authorizes implementation within the approved specs; it does not approve notification mutation, content persistence, broader process inspection, or private exports.
+
+## Owner-requested shell remediation, 2026-12-05
+
+Before final review: consolidate General/Probe/What’s New into one tabbed main window, with About separate. Menu navigation must reuse the same native window, latest rapid selection wins, leaving Probe clears/cancels temporary data, and closing the main window must not uncover an older per-section window. Defer presentation to the default run-loop mode after menu tracking and disable automatic native window tabbing. Regression tests cover these routing/lifetime invariants; first-click foreground behavior remains a desktop QA check. This revises existing app-shell presentation, not the capability map.
+
+Fix the not-found login control dead end: show the actual unresolved state but permit an explicit register attempt, refresh real status afterward, and block unknown future states. Tests must prove no automatic registration and preserve failure handling. No real registration will be changed by agent tests. Owner verified Show in Dock works in both directions; remaining restart/login checks stay open.

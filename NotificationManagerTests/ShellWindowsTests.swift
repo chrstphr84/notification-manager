@@ -21,7 +21,7 @@ struct ShellWindowsTests {
         first.close()
     }
 
-    @Test func windowsAreIndependentAndPauseIsExplicit() async throws {
+    @Test func sectionsShareOneWindowAndAboutStaysSeparate() async throws {
         let suite = "notification-manager-windows.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
@@ -30,13 +30,21 @@ struct ShellWindowsTests {
         #expect(shell.window(for: .settings) == nil)
         await shell.show(.settings).value
         await shell.show(.probe).value
-        let settings = try #require(shell.window(for: .settings))
-        let probe = try #require(shell.window(for: .probe))
-        settings.close()
-        #expect(probe.isVisible)
+        let main = try #require(shell.window(for: .settings))
+        #expect(shell.window(for: .probe) === main)
+        await shell.show(.changelog).value
+        #expect(shell.window(for: .changelog) === main)
+        #expect(shell.state.section == .changelog)
+        await shell.show(.about).value
+        let about = try #require(shell.window(for: .about))
+        #expect(about !== main)
+        #expect(main.tabbingMode == .disallowed)
+        #expect(about.tabbingMode == .disallowed)
+        about.close()
+        #expect(main.isVisible)
         shell.isPaused = true
         #expect(shell.status == "Paused — no automation available")
-        probe.close()
+        main.close()
     }
     @Test func closingBeforeDeferredPresentationDoesNotReopenWindow() async throws {
         let suite = "notification-manager-windows.\(UUID().uuidString)"
@@ -61,6 +69,29 @@ struct ShellWindowsTests {
         #expect(!delegate.applicationShouldHandleReopen(NSApplication.shared, hasVisibleWindows: false))
         let settings = try #require(shell.window(for: .settings))
         settings.close()
+    }
+
+    @Test func rapidMenuSelectionsChooseLastSectionWithoutHiddenWindows() async throws {
+        let suite = "notification-manager-routing.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let state = ShellState(defaults: defaults, dockPolicy: TestDockPolicy())
+        let shell = ShellWindows(state: state)
+        let probe = shell.show(.probe)
+        let changes = shell.show(.changelog)
+        await probe.value
+        await changes.value
+        #expect(state.section == .changelog)
+        let window = try #require(shell.window(for: .changelog))
+        #expect(shell.window(for: .probe) === window)
+        #expect(window.isVisible)
+        state.section = .probe
+        state.probe.inspectContent = true
+        state.section = .settings
+        #expect(!state.probe.inspectContent)
+        #expect(state.probe.content.isEmpty)
+        window.close()
+        #expect(shell.window(for: .probe)?.isVisible == false)
     }
 
 }

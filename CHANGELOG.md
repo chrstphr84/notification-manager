@@ -2,6 +2,21 @@
 
 Human-readable project changes. The application will bundle this file and display it offline; documentation milestones are not app releases.
 
+## 0.1.0-settings.2 — 2026-12-05
+
+Development build 6. Live tab navigation verified; status-menu first-click and real login registration need retest.
+
+### Changed
+- General, Read-only Probe and What’s New share one tabbed main window. About remains separate.
+- Leaving Probe clears temporary data and cancels inspection; menu commands select tabs in the existing main window.
+
+### Fixed
+- Defer window presentation until the default run-loop mode after menu tracking; latest rapid request wins. Disable automatic native window tabbing.
+- Allow an explicit login-registration attempt when macOS reports not found, rather than permanently disabling the control. Unknown future status still blocks changes.
+
+### Verified
+- 44 tests pass; live General/Probe/What’s New switching and enabled login control observed. Owner verified Show in Dock both ways.
+
 ## 0.1.0-settings.1 — 2026-12-05
 
 Development build 5; native Dock/restart/login QA remains pending.

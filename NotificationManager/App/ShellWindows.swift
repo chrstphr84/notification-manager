@@ -20,8 +20,14 @@ final class ShellWindows: NSObject, NSWindowDelegate {
         get { state.isPaused }
         set { state.isPaused = newValue }
     }
-    private var pendingDestination: Destination?
-    private var controllers: [Destination: NSWindowController] = [:]
+    private struct Presentation {
+        let id: UUID
+        let window: NSWindow
+        var ready = false
+    }
+    private var pending: Presentation?
+    private var mainController: NSWindowController?
+    private var aboutController: NSWindowController?
 
     var status: String {
         isPaused ? "Paused — no automation available" : "Exploratory — no automation available"
@@ -29,54 +35,54 @@ final class ShellWindows: NSObject, NSWindowDelegate {
 
     func windowWillClose(_ notification: Notification) {
         guard let window = notification.object as? NSWindow else { return }
-        if let pendingDestination, window === controllers[pendingDestination]?.window {
-            self.pendingDestination = nil
-        }
-        if window === controllers[.probe]?.window { state.probe.clearAndCancel() }
+        if pending?.window === window { pending = nil }
+        if window === mainController?.window { state.probe.clearAndCancel() }
     }
 
     func window(for destination: Destination) -> NSWindow? {
-        controllers[destination]?.window
+        destination == .about ? aboutController?.window : mainController?.window
     }
 
     @discardableResult
     func show(_ destination: Destination) -> Task<Void, Never> {
-        if controllers[destination] == nil {
-            // Retain one native controller per destination, including after close.
-            // https://developer.apple.com/documentation/appkit/nswindowcontroller
-            let window = NSWindow(contentViewController: NSHostingController(
-                rootView: ShellView(destination: destination, shell: state)
-            ))
-            window.delegate = self
-            window.title = destination.rawValue
-            window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
-            switch destination {
-            case .probe:
-                window.setContentSize(NSSize(width: 620, height: 640))
-                window.minSize = NSSize(width: 480, height: 480)
-            case .settings:
-                window.setContentSize(NSSize(width: 520, height: 480))
-                window.minSize = NSSize(width: 420, height: 360)
-            case .about, .changelog:
-                window.setContentSize(NSSize(width: 460, height: 300))
-                window.minSize = NSSize(width: 380, height: 240)
-            }
-            window.collectionBehavior.insert(.moveToActiveSpace)
-            window.isReleasedWhenClosed = false
-            window.center()
-            controllers[destination] = NSWindowController(window: window)
+        switch destination {
+        case .settings: state.section = .settings
+        case .probe: state.section = .probe
+        case .changelog: state.section = .changelog
+        case .about: break
         }
-        pendingDestination = destination
-        if destination == .probe { state.probe.recheckPermission() }
-        if destination == .settings { state.login.refresh() }
-        // Menu actions must finish before activation/window ordering, otherwise the
-        // status menu can restore focus to the previously active application.
+        if window(for: destination) == nil { createWindow(for: destination) }
+        let id = UUID()
+        if let window = window(for: destination) { pending = Presentation(id: id, window: window) }
         return Task { @MainActor [weak self] in
-            await Task.yield()
-            guard let self, self.pendingDestination == destination else { return }
+            // Task.yield alone can resume while a status menu is still tracking.
+            // Resume only after the main run loop returns to default mode.
+            // https://developer.apple.com/documentation/foundation/runloop/perform(inmodes:block:)
+            await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+                RunLoop.main.perform(inModes: [.default]) { continuation.resume() }
+            }
+            guard let self, self.pending?.id == id else { return }
+            self.pending?.ready = true
             NSApplication.shared.activate()
             self.presentRequestedWindow()
         }
+    }
+
+    private func createWindow(for destination: Destination) {
+        let isAbout = destination == .about
+        let content = isAbout ? AnyView(ShellView(destination: .about, shell: state)) : AnyView(MainWindowView(shell: state))
+        let window = NSWindow(contentViewController: NSHostingController(rootView: content))
+        window.delegate = self
+        window.title = isAbout ? Destination.about.rawValue : "notification-manager"
+        window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
+        window.tabbingMode = .disallowed
+        window.setContentSize(isAbout ? NSSize(width: 460, height: 300) : NSSize(width: 720, height: 680))
+        window.minSize = isAbout ? NSSize(width: 380, height: 240) : NSSize(width: 580, height: 480)
+        window.collectionBehavior.insert(.moveToActiveSpace)
+        window.isReleasedWhenClosed = false
+        window.center()
+        let controller = NSWindowController(window: window)
+        if isAbout { aboutController = controller } else { mainController = controller }
     }
 
     func applicationDidBecomeActive() {
@@ -86,15 +92,14 @@ final class ShellWindows: NSObject, NSWindowDelegate {
     }
 
     private func presentRequestedWindow() {
-        guard let destination = pendingDestination, let window = window(for: destination) else { return }
+        guard let pending, pending.ready else { return }
+        let window = pending.window
         if window.isMiniaturized { window.deminiaturize(nil) }
-        controllers[destination]?.showWindow(nil)
-        // Only a user-requested window is brought forward; no polling or global focus tricks.
-        // https://developer.apple.com/documentation/appkit/nswindow/orderfrontregardless()
         window.orderFrontRegardless()
         window.makeKeyAndOrderFront(nil)
-        if NSApplication.shared.isActive { pendingDestination = nil }
+        if NSApplication.shared.isActive { self.pending = nil }
     }
+
 }
 
 @MainActor

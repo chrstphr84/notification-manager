@@ -1,9 +1,23 @@
 import Foundation
 import Observation
 
+enum ShellSection: String, CaseIterable, Identifiable {
+    case settings = "General"
+    case probe = "Read-only Probe"
+    case changelog = "What’s New"
+    var id: Self { self }
+}
+
 @MainActor
 @Observable
 final class ShellState {
+    var section: ShellSection = .settings {
+        didSet {
+            if oldValue == .probe && section != .probe { probe.clearAndCancel() }
+            if section == .probe { probe.recheckPermission() }
+            if section == .settings { login.refresh() }
+        }
+    }
     let probe: ProbeController
     let login = LoginLaunchController()
     var isPaused: Bool {
