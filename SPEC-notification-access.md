@@ -1,6 +1,6 @@
 # Spec: notification-access — early read-only probe
 
-Status: Approved by the project owner on 2026-12-04. Implementation plan pending approval. Only the feasibility slice is specified here. Native dismissal and rule-engine integration require later specifications.
+Status: Approved by the project owner on 2026-12-04. Implementation plan approved on 2026-12-04; current evidence is tracked in tasks/todo.md. Only the feasibility slice is specified here. Native dismissal and rule-engine integration require later specifications.
 
 ## Objective and dependency boundary
 

@@ -2,6 +2,8 @@ import SwiftUI
 
 struct ProbeView: View {
     @Bindable var probe: ProbeController
+    @State private var exportPreview: ReportExport.Preview?
+    @State private var exportFailed = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -34,6 +36,14 @@ struct ProbeView: View {
                     .disabled(!probe.isRunning)
                 Button("Clear") { probe.clearAndCancel() }
             }
+            Button("Preview Sanitized Export…") {
+                guard let report = probe.report else { return }
+                exportFailed = false
+                do { exportPreview = try ReportExport.preview(report) }
+                catch { exportFailed = true }
+            }
+            .disabled(probe.isRunning || probe.report == nil)
+            if exportFailed { Text("The structural report could not be prepared for export.") }
             if probe.isPaused { Text("Paused. Resume automation from Settings or the menu to allow a manual run.") }
             if probe.isRunning {
                 HStack {
@@ -64,6 +74,7 @@ struct ProbeView: View {
                 .font(.callout)
                 .foregroundStyle(.secondary)
         }
+        .sheet(item: $exportPreview) { preview in ReportExportView(preview: preview) }
     }
 
     @ViewBuilder

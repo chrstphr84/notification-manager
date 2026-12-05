@@ -2,12 +2,15 @@
 
 Human-readable project changes. The application will bundle this file and display it offline; documentation milestones are not app releases.
 
-## Unreleased
+## 0.1.0-probe.4 — 2026-12-05
+
+Development build 4; live content and native Save panel QA remain pending.
 
 ### Added
 - Explicit per-run exposed-content inspection, off by default, with 64-value and 4,096-scalar bounds.
 - Temporary content view cleared on next run, close, pause, cancellation or Clear; no content is part of the structural report.
-- Consent and retention regression tests; 29 tests pass at the content checkpoint.
+- Previewed sanitized JSON export with native Save panel; content, raw identifiers, links and process paths are excluded.
+- Privacy, consent, exact-byte export and cancellation regression tests; all 33 tests pass.
 
 ## 0.1.0-probe.3 — 2026-12-05
 

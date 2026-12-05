@@ -1,6 +1,6 @@
 # Implementation tasks
 
-Status: Plan approved on 2026-12-04. Checkpoint A approved by the owner on 2026-12-04. Checkpoint B approved. Tasks 5–6 implemented and tested; Checkpoint C live permission/notification QA and review pending. Earlier manual launch/Quit QA remains open.
+Status: Plan approved on 2026-12-04. Checkpoint A approved by the owner on 2026-12-04. Checkpoint B approved. Checkpoint C continuation approved 2026-12-05 with remaining live QA open. Tasks 7–8 implemented and tested; Checkpoint D review/native UI QA pending. Earlier manual launch/Quit QA remains open.
 
 Use the build/test commands in [plan.md](plan.md). Feature paths below are relative to NotificationManager/ unless rooted at the repository level. Each task includes a focused simplicity review and any applicable changelog update.
 
@@ -169,10 +169,12 @@ Use the build/test commands in [plan.md](plan.md). Feature paths below are relat
 
 **Acceptance criteria:**
 
-- [ ] Fresh opt-in is required per run; content clears on close/reset and does not enter report serialization or logs.
+- [x] Fresh opt-in is required per run; content clears on close/reset and does not enter report serialization or logs.
 
-- [ ] Observed text is labeled as evidence rather than treated as stable identity or proof of dismiss semantics.
+- [x] Observed text is labeled as evidence rather than treated as stable identity or proof of dismiss semantics.
 
+
+**Implementation evidence:** Consent/bounds tests and cancellation tests pass. No live content run is claimed; manual UI QA remains pending.
 
 **Verification:** Inject distinctive synthetic sentinel strings and verify lifecycle clearing and report exclusion; manually inspect only user-prepared synthetic items.
 
@@ -190,10 +192,12 @@ Use the build/test commands in [plan.md](plan.md). Feature paths below are relat
 
 **Acceptance criteria:**
 
-- [ ] Preview displays exactly the sanitized payload; save is user initiated and cancellation writes nothing.
+- [x] Preview displays exactly the sanitized payload; save is user initiated and cancellation writes nothing.
 
-- [ ] Export excludes raw identifiers, links, text, arbitrary AX strings and free-form errors; no raw dump option exists.
+- [x] Export excludes raw identifiers, links, text, arbitrary AX strings and free-form errors; no raw dump option exists.
 
+
+**Implementation evidence:** Allowlist, exact saved bytes, cancel-with-no-write and local-file-only tests pass. Native Save panel interaction remains pending.
 
 **Verification:** Run sentinel tests across every serialized field and export failure/cancel tests; inspect a synthetic saved report in local-only/ and verify no network activity is introduced.
 
@@ -206,9 +210,9 @@ Use the build/test commands in [plan.md](plan.md). Feature paths below are relat
 
 ## Checkpoint D: after Tasks 7–8
 
-- [ ] Relevant tests and build pass, or setup blockers are explicitly recorded.
-- [ ] Runtime evidence and remaining manual checks are recorded without personal content.
-- [ ] Focused review finds no unnecessary dependencies, duplication, retained data or speculative abstractions.
+- [x] Relevant tests and build pass, or setup blockers are explicitly recorded. 33 tests pass; signature verified.
+- [x] Runtime evidence and remaining manual checks are recorded without personal content. See docs/checkpoint-d.md.
+- [x] Focused review finds no unnecessary dependencies, duplication, retained data or speculative abstractions. See docs/checkpoint-d.md.
 - [ ] Owner reviews concrete results before the next pair of tasks.
 
 ## Task 9: Persistent pause and optional Dock visibility

@@ -1,6 +1,6 @@
 # Spec: app-shell
 
-Status: Approved by the project owner on 2026-12-04. Implementation plan pending approval.
+Status: Approved by the project owner on 2026-12-04. Implementation plan approved on 2026-12-04; current evidence is tracked in tasks/todo.md.
 
 ## Objective and assumptions
 
