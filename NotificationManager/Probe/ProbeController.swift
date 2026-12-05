@@ -33,17 +33,22 @@ final class ProbeController {
         }
     }
 
-    var canRun: Bool { !isRunning && !isPaused && permissionGranted }
+    // Cached permission is display state, not an admission gate. start() checks live trust.
+    var canRun: Bool { !isRunning && !isPaused }
 
     func requestPermission() {
         request()
         recheckPermission()
     }
 
-    func recheckPermission() { permissionGranted = isGranted() }
+    func recheckPermission() {
+        permissionGranted = isGranted()
+        if !permissionGranted && isRunning { cancel() }
+    }
 
     func start() {
         guard !isRunning, !isPaused else { return }
+        report = nil
         recheckPermission()
         guard permissionGranted else { phase = .permissionRequired; return }
         let id = UUID()

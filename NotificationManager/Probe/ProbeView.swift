@@ -21,15 +21,19 @@ struct ProbeView: View {
                     .foregroundStyle(.secondary)
             }
             HStack {
-                Button("Run Read-only Probe") { probe.start() }
+                Button(probe.permissionGranted ? "Run Read-only Probe" : "Check Access & Run") { probe.start() }
                     .disabled(!probe.canRun)
+                    .help("Checks current Accessibility access before starting a manual read-only inspection.")
                 Button("Cancel") { probe.cancel() }
                     .disabled(!probe.isRunning)
                 Button("Clear") { probe.clearAndCancel() }
             }
             if probe.isPaused { Text("Paused. Resume automation from Settings or the menu to allow a manual run.") }
             if probe.isRunning {
-                Text(probe.phase == .running ? "Inspecting…" : "Cancelling — waiting for an in-flight read…")
+                HStack {
+                    ProgressView().controlSize(.small)
+                    Text(probe.phase == .running ? "Inspecting…" : "Cancelling — waiting for an in-flight read…")
+                }
             } else if let report = probe.report {
                 reportView(report)
             } else {
@@ -70,7 +74,7 @@ struct ProbeView: View {
 
     private var statusText: String {
         switch probe.phase {
-        case .idle: return "Ready for a manual run. No inspection has started."
+        case .idle: return probe.permissionGranted ? "Ready for a manual run. No inspection has started." : "Accessibility access is required. Check Access & Run will recheck it without requesting permission."
         case .permissionRequired: return "Grant access and recheck before running."
         case .cancelled: return "Cancelled. Results cleared."
         case .failed: return "The run could not start. Recheck permission and try again."

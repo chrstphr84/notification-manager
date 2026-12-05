@@ -42,6 +42,30 @@ struct ProbeControllerTests {
         #expect(controller.report == nil)
     }
 
+    @Test func canAttemptRunAfterPermissionChangesWithoutManualRecheck() async {
+        var granted = false
+        let controller = ProbeController(isGranted: { granted }, request: {}, run: { _ in ProbeReport(visitedCount: 1) })
+        #expect(controller.canRun)
+        granted = true
+        controller.start()
+        await controller.waitForCompletion()
+        #expect(controller.permissionGranted)
+        #expect(controller.report?.visitedCount == 1)
+    }
+
+    @Test func activationRefreshDoesNotStartInspection() {
+        var granted = false
+        let controller = ProbeController(isGranted: { granted }, request: {}, run: { _ in
+            Issue.record("Refreshing access must not inspect")
+            return ProbeReport()
+        })
+        granted = true
+        controller.recheckPermission()
+        #expect(controller.permissionGranted)
+        #expect(!controller.isRunning)
+        #expect(controller.report == nil)
+    }
+
     @Test func closeDiscardsLateResultsAndKeepsGateClosed() async {
         let gate = ProbeGate()
         let controller = ProbeController(isGranted: { true }, request: {}, run: { _ in await gate.run() })

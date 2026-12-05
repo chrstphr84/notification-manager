@@ -25,6 +25,7 @@ final class ShellWindows: NSObject, NSWindowDelegate {
         get { state.isPaused }
         set { state.isPaused = newValue }
     }
+    private var pendingDestination: Destination?
     private var controllers: [Destination: NSWindowController] = [:]
 
     var status: String {
@@ -32,16 +33,19 @@ final class ShellWindows: NSObject, NSWindowDelegate {
     }
 
     func windowWillClose(_ notification: Notification) {
-        if let window = notification.object as? NSWindow, window === controllers[.probe]?.window {
-            state.probe.clearAndCancel()
+        guard let window = notification.object as? NSWindow else { return }
+        if let pendingDestination, window === controllers[pendingDestination]?.window {
+            self.pendingDestination = nil
         }
+        if window === controllers[.probe]?.window { state.probe.clearAndCancel() }
     }
 
     func window(for destination: Destination) -> NSWindow? {
         controllers[destination]?.window
     }
 
-    func show(_ destination: Destination) {
+    @discardableResult
+    func show(_ destination: Destination) -> Task<Void, Never> {
         if controllers[destination] == nil {
             // Retain one native controller per destination, including after close.
             // https://developer.apple.com/documentation/appkit/nswindowcontroller
@@ -51,21 +55,47 @@ final class ShellWindows: NSObject, NSWindowDelegate {
             window.delegate = self
             window.title = destination.rawValue
             window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
-            window.setContentSize(NSSize(width: 460, height: 300))
-            window.minSize = NSSize(width: 380, height: 240)
+            window.setContentSize(destination == .probe ? NSSize(width: 620, height: 640) : NSSize(width: 460, height: 300))
+            window.minSize = destination == .probe ? NSSize(width: 480, height: 480) : NSSize(width: 380, height: 240)
+            window.collectionBehavior.insert(.moveToActiveSpace)
             window.isReleasedWhenClosed = false
             window.center()
             controllers[destination] = NSWindowController(window: window)
         }
+        pendingDestination = destination
+        if destination == .probe { state.probe.recheckPermission() }
+        // Menu actions must finish before activation/window ordering, otherwise the
+        // status menu can restore focus to the previously active application.
+        return Task { @MainActor [weak self] in
+            await Task.yield()
+            guard let self, self.pendingDestination == destination else { return }
+            NSApplication.shared.activate()
+            self.presentRequestedWindow()
+        }
+    }
+
+    func applicationDidBecomeActive() {
+        state.probe.recheckPermission()
+        presentRequestedWindow()
+    }
+
+    private func presentRequestedWindow() {
+        guard let destination = pendingDestination, let window = window(for: destination) else { return }
+        if window.isMiniaturized { window.deminiaturize(nil) }
         controllers[destination]?.showWindow(nil)
-        window(for: destination)?.makeKeyAndOrderFront(nil)
-        NSApplication.shared.activate()
+        // Only a user-requested window is brought forward; no polling or global focus tricks.
+        // https://developer.apple.com/documentation/appkit/nswindow/orderfrontregardless()
+        window.orderFrontRegardless()
+        window.makeKeyAndOrderFront(nil)
+        if NSApplication.shared.isActive { pendingDestination = nil }
     }
 }
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let shell = ShellWindows()
+
+    func applicationDidBecomeActive(_ notification: Notification) { shell.applicationDidBecomeActive() }
 
     func applicationWillTerminate(_ notification: Notification) { shell.state.probe.clearAndCancel() }
 

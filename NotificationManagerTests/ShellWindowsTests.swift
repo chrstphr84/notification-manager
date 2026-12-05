@@ -5,25 +5,25 @@ import Testing
 @Suite(.serialized)
 @MainActor
 struct ShellWindowsTests {
-    @Test func reusesSettingsAfterClose() throws {
+    @Test func reusesSettingsAfterClose() async throws {
         let shell = ShellWindows()
-        shell.show(.settings)
+        await shell.show(.settings).value
         let first = try #require(shell.window(for: .settings))
-        shell.show(.settings)
+        await shell.show(.settings).value
         #expect(shell.window(for: .settings) === first)
         first.close()
-        shell.show(.settings)
+        await shell.show(.settings).value
         #expect(shell.window(for: .settings) === first)
         #expect(first.isVisible)
         first.close()
     }
 
-    @Test func windowsAreIndependentAndPauseIsExplicit() throws {
+    @Test func windowsAreIndependentAndPauseIsExplicit() async throws {
         let shell = ShellWindows()
         #expect(shell.isPaused == false)
         #expect(shell.window(for: .settings) == nil)
-        shell.show(.settings)
-        shell.show(.probe)
+        await shell.show(.settings).value
+        await shell.show(.probe).value
         let settings = try #require(shell.window(for: .settings))
         let probe = try #require(shell.window(for: .probe))
         settings.close()
@@ -32,4 +32,13 @@ struct ShellWindowsTests {
         #expect(shell.status == "Paused — no automation available")
         probe.close()
     }
+    @Test func closingBeforeDeferredPresentationDoesNotReopenWindow() async throws {
+        let shell = ShellWindows()
+        let presentation = shell.show(.settings)
+        let window = try #require(shell.window(for: .settings))
+        window.close()
+        await presentation.value
+        #expect(!window.isVisible)
+    }
+
 }

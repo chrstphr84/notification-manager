@@ -2,6 +2,18 @@
 
 Human-readable project changes. The application will bundle this file and display it offline; documentation milestones are not app releases.
 
+## 0.1.0-probe.2 — 2026-12-05
+
+Development build 2. Intermittent foreground behavior and live probe results require user retest.
+
+### Fixed
+- Refresh Accessibility permission when returning to the app or opening the probe; manual Run checks live access instead of staying disabled by cached permission.
+- Defer menu window presentation, bring the requested window forward, and restore minimized windows. Closing a pending window prevents it from reopening.
+- Give the probe a larger window and visible progress feedback.
+
+### Added
+- Regression tests for permission changes and deferred presentation; all 23 tests pass.
+
 ## 0.1.0-probe.1 — 2026-12-04
 
 Development checkpoint; live permission and notification evidence remain pending.
