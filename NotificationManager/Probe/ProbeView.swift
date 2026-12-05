@@ -49,8 +49,13 @@ struct ProbeView: View {
     @ViewBuilder
     private func reportView(_ report: ProbeReport) -> some View {
         Divider()
-        Text("Result: \(String(describing: report.status))")
+        Text("Run \(probe.runNumber): \(String(describing: report.status))")
             .font(.headline)
+        Text(report.explanation)
+        if let completedAt = probe.completedAt {
+            Text("Finished at \(completedAt.formatted(date: .omitted, time: .standard))")
+                .font(.caption)
+        }
         Text("Elements visited: \(report.visitedCount)")
         Text("Limits: 1,000 elements · depth 20 · 100 children · 10-second traversal budget · 1-second AX timeout")
         if !report.limitsReached.isEmpty {

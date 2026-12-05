@@ -34,7 +34,7 @@ actor ProbeWorker {
                         switch failure {
                         case .permissionRequired: status = .permissionRequired
                         case .targetUnavailable: status = .targetUnavailable
-                        case .unsupported: status = .unsupported
+                        case .unsupported, .targetIdentityUnavailable, .targetIdentityMismatch, .ambiguousTarget: status = .unsupported
                         default: status = cancellation.isCancelled ? .cancelled : .failed
                         }
                         continuation.resume(returning: ProbeReport(status: status, failures: [failure]))

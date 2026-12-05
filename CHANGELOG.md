@@ -2,6 +2,18 @@
 
 Human-readable project changes. The application will bundle this file and display it offline; documentation milestones are not app releases.
 
+## 0.1.0-probe.3 — 2026-12-05
+
+Development build 3. Production target discovery verified on this Mac; live AX traversal remains pending.
+
+### Fixed
+- Accept the verified system Notification Center process when AppKit cannot provide a LaunchServices launch date. Kernel process-start timestamps preserve the PID-reuse check; exact bundle/executable checks remain required.
+- Explain target-verification failures with specific typed reasons rather than only “unsupported.”
+- Identify each completed run with a run number and finish time, making fast repeated results visible.
+
+### Added
+- Kernel response validation and specific failure propagation tests; all 26 tests pass.
+
 ## 0.1.0-probe.2 — 2026-12-05
 
 Development build 2. Intermittent foreground behavior and live probe results require user retest.

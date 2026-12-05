@@ -9,6 +9,8 @@ final class ProbeController {
 
     private(set) var phase: Phase = .idle
     private(set) var report: ProbeReport?
+    private(set) var runNumber = 0
+    private(set) var completedAt: Date?
     private(set) var isRunning = false
     private(set) var permissionGranted: Bool
     var isPaused = false {
@@ -49,8 +51,10 @@ final class ProbeController {
     func start() {
         guard !isRunning, !isPaused else { return }
         report = nil
+        completedAt = nil
         recheckPermission()
         guard permissionGranted else { phase = .permissionRequired; return }
+        runNumber += 1
         let id = UUID()
         let cancellation = ProbeCancellation()
         runID = id
@@ -64,6 +68,7 @@ final class ProbeController {
                 let result = try await run(cancellation)
                 guard runID == id, !cancellation.isCancelled else { return }
                 report = result
+                completedAt = Date()
                 phase = .finished
             } catch {
                 guard runID == id, !cancellation.isCancelled else { return }
@@ -77,6 +82,7 @@ final class ProbeController {
         token?.cancel()
         task?.cancel()
         report = nil
+        completedAt = nil
         phase = .cancelled
         // Admission stays closed until any in-flight call actually returns.
     }

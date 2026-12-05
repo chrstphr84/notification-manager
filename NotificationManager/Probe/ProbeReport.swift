@@ -1,7 +1,7 @@
 import Foundation
 
 enum ProbeRole: Sendable { case application, group, item, other }
-enum ProbeFailure: Error, Sendable { case permissionRequired, targetUnavailable, unsupported, unavailable, wrongType, timeout, staleElement, targetExited, permissionRevoked, repeatedElement, invalidResponse, unknown }
+enum ProbeFailure: Error, Sendable { case permissionRequired, targetUnavailable, targetIdentityUnavailable, targetIdentityMismatch, ambiguousTarget, unsupported, unavailable, wrongType, timeout, staleElement, targetExited, permissionRevoked, repeatedElement, invalidResponse, unknown }
 enum ProbeLimit: Sendable { case nodes, depth, children, deadline, metadata }
 enum ProbeStatus: Sendable { case permissionRequired, targetUnavailable, unsupported, completed, partial, cancelled, failed }
 
@@ -13,6 +13,28 @@ struct ProbeReport: Sendable {
     var limitsReached: Set<ProbeLimit> = []
     var failures: Set<ProbeFailure> = []
     var evidence = ProbeEvidence()
+
+    var explanation: String {
+        if failures.contains(.targetIdentityUnavailable) {
+            return "Notification Center’s process identity could not be read. No notification UI was inspected."
+        }
+        if failures.contains(.ambiguousTarget) {
+            return "More than one matching Notification Center process was found. Inspection stopped rather than choosing one."
+        }
+        if failures.contains(.targetIdentityMismatch) {
+            return "The process did not match the expected system bundle and executable. No notification UI was inspected."
+        }
+        switch status {
+        case .permissionRequired: return "Accessibility access is required. Grant access, then run again."
+        case .targetUnavailable: return "Notification Center was not found. Open it manually, then run again."
+        case .unsupported: return "This target could not be verified. No notification UI was inspected."
+        case .completed: return "Read-only inspection finished. No notifications were changed."
+        case .partial: return "Inspection returned incomplete structural data. See the limits and read failures below."
+        case .cancelled: return "Inspection was cancelled."
+        case .failed: return "Inspection failed. See the read failure codes below."
+        }
+    }
+
 }
 
 struct ProbeLimits: Sendable {

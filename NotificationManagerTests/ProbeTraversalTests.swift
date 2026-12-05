@@ -115,6 +115,15 @@ struct ProbeWorkerTests {
         #expect(next.status == .completed)
     }
 
+    @Test(arguments: [ProbeFailure.targetIdentityUnavailable, .targetIdentityMismatch, .ambiguousTarget])
+    func preservesSpecificTargetFailures(failure: ProbeFailure) async throws {
+        let worker = ProbeWorker()
+        let report = try await worker.run(makeReader: { () throws -> TreeReader in throw failure })
+        #expect(report.status == .unsupported)
+        #expect(report.visitedCount == 0)
+        #expect(report.failures == [failure])
+    }
+
     @Test func neverConstructsReaderForPrecancelledRun() async throws {
         let cancellation = ProbeCancellation()
         cancellation.cancel()

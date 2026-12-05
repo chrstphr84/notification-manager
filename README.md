@@ -4,7 +4,7 @@ Exploratory work on a local macOS menu bar utility for notification rules and re
 
 The intention is to reduce notification clutter using explicit, understandable rules, previews, and user control. Feasibility comes first: macOS does not provide general third-party notification management through User Notifications. Accessibility may expose useful Notification Center UI, but its reliability and available information must be measured on the target Mac.
 
-**Status:** approved specifications and plan. The signed shell and manual structural AX probe build and pass 23 tests. Live permission and notification evidence remain unverified. The app includes independent Settings/About/probe windows and in-memory pause. Dock/login preferences, content inspection, report export and the in-app changelog remain later tasks. No guarantees of compatibility, reliability, delivery, cleanup, or future features. Do not rely on this project for important alerts.
+**Status:** approved specifications and plan. The signed shell and manual structural AX probe build and pass 26 tests. Live permission and notification evidence remain unverified. The app includes independent Settings/About/probe windows and in-memory pause. Dock/login preferences, content inspection, report export and the in-app changelog remain later tasks. No guarantees of compatibility, reliability, delivery, cleanup, or future features. Do not rely on this project for important alerts.
 
 ## Direction
 
@@ -37,15 +37,17 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project Not
 open build/Build/Products/Debug/NotificationManager.app
 ```
 
-The bundle identifier is `com.chrstphr84.notification-manager`. Default version is 0.1.0, build 2, with `NMBuildLabel=development`. For future tagged release builds, verify a clean checkout at the intended annotated tag, then pass `NM_BUILD_LABEL` equal to that tag, `MARKETING_VERSION` equal to its numeric version, and a monotonically increasing `CURRENT_PROJECT_VERSION`. Documentation-only tags do not produce release binaries. Do not claim a release build from an untagged or dirty checkout. No release automation exists yet.
+The bundle identifier is `com.chrstphr84.notification-manager`. Default version is 0.1.0, build 3, with `NMBuildLabel=development`. For future tagged release builds, verify a clean checkout at the intended annotated tag, then pass `NM_BUILD_LABEL` equal to that tag, `MARKETING_VERSION` equal to its numeric version, and a monotonically increasing `CURRENT_PROJECT_VERSION`. Documentation-only tags do not produce release binaries. Do not claim a release build from an untagged or dirty checkout. No release automation exists yet.
 
-The 23 tests cover bundle configuration, window reuse, pause state, bounded traversal, typed failures, process selection, checked CF bridging, permission controls, live permission refresh, deferred window close, stale-result suppression and worker cancellation/overlap. Tests passed on this Mac. See [Checkpoint C evidence](docs/checkpoint-c.md) for review and remaining manual checks. macOS 14 is a deployment minimum, not a tested compatibility claim.
+The 26 tests cover bundle configuration, window reuse, pause state, bounded traversal, typed failures, process selection, checked CF bridging, permission controls, live permission refresh, deferred window close, stale-result suppression and worker cancellation/overlap. Tests passed on this Mac. See [Checkpoint C evidence](docs/checkpoint-c.md) for review and remaining manual checks. macOS 14 is a deployment minimum, not a tested compatibility claim.
 
 ## Trying the read-only probe
 
 Quit any older running copy from its bell menu before reopening the newly built app. Choose **Read-only Probe…** from that menu. Use **Request Accessibility Access** only when ready, grant access to this app in System Settings → Privacy & Security → Accessibility, then return to the app. Permission refreshes on activation and when the probe window opens; **Recheck Permission** remains available. Granting access never starts a scan. If the displayed permission is stale, **Check Access & Run** rechecks it before attempting inspection and never requests access itself.
 
 Manually open Notification Center with nonsensitive test notifications, then choose **Run Read-only Probe**. The scan only reads structural metadata from the verified system Notification Center process. It does not click, scroll, expand, dismiss or change notifications. Raw notification text, identifier values and descriptions are not read. Results remain in memory and clear on close, pause, cancellation or Clear. Source identity, item identity, timestamps and dismissal semantics remain unverified, even if an action name is exposed. There is no export, telemetry or network access.
+
+Build 3 corrects target discovery for system-launched Notification Center processes without an AppKit launch date. The production process-only check now passes on the target Mac; live AX results are still unverified. Each result includes a run number, finish time and failure explanation.
 
 Report only the sanitized counts/status and limitations when sharing results; do not send notification screenshots or personal content. Test denied/granted/revoked permission, empty/open/closed Notification Center, synthetic grouped items and cancellation before claiming feasibility.
 
