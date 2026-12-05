@@ -2,6 +2,13 @@
 
 Human-readable project changes. The application will bundle this file and display it offline; documentation milestones are not app releases.
 
+## Unreleased
+
+### Added
+- Persistent global pause, restored before manual probe admission.
+- Optional Dock visibility, saved only after a successful policy change, with explicit failure feedback.
+- Isolated settings regression tests; 35 tests pass at the settings checkpoint.
+
 ## 0.1.0-probe.4 — 2026-12-05
 
 Development build 4; live content and native Save panel QA remain pending.

@@ -6,7 +6,10 @@ import Testing
 @MainActor
 struct ShellWindowsTests {
     @Test func reusesSettingsAfterClose() async throws {
-        let shell = ShellWindows()
+        let suite = "notification-manager-windows.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let shell = ShellWindows(state: ShellState(defaults: defaults, dockPolicy: TestDockPolicy()))
         await shell.show(.settings).value
         let first = try #require(shell.window(for: .settings))
         await shell.show(.settings).value
@@ -19,7 +22,10 @@ struct ShellWindowsTests {
     }
 
     @Test func windowsAreIndependentAndPauseIsExplicit() async throws {
-        let shell = ShellWindows()
+        let suite = "notification-manager-windows.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let shell = ShellWindows(state: ShellState(defaults: defaults, dockPolicy: TestDockPolicy()))
         #expect(shell.isPaused == false)
         #expect(shell.window(for: .settings) == nil)
         await shell.show(.settings).value
@@ -33,7 +39,10 @@ struct ShellWindowsTests {
         probe.close()
     }
     @Test func closingBeforeDeferredPresentationDoesNotReopenWindow() async throws {
-        let shell = ShellWindows()
+        let suite = "notification-manager-windows.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let shell = ShellWindows(state: ShellState(defaults: defaults, dockPolicy: TestDockPolicy()))
         let presentation = shell.show(.settings)
         let window = try #require(shell.window(for: .settings))
         window.close()

@@ -213,7 +213,7 @@ Use the build/test commands in [plan.md](plan.md). Feature paths below are relat
 - [x] Relevant tests and build pass, or setup blockers are explicitly recorded. 33 tests pass; signature verified.
 - [x] Runtime evidence and remaining manual checks are recorded without personal content. See docs/checkpoint-d.md.
 - [x] Focused review finds no unnecessary dependencies, duplication, retained data or speculative abstractions. See docs/checkpoint-d.md.
-- [ ] Owner reviews concrete results before the next pair of tasks.
+- [x] Owner reviews concrete results before the next pair of tasks. Approved 2026-12-05; remaining native UI QA stays open.
 
 ## Task 9: Persistent pause and optional Dock visibility
 

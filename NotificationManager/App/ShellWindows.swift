@@ -3,15 +3,6 @@ import Observation
 import SwiftUI
 
 @MainActor
-@Observable
-final class ShellState {
-    let probe = ProbeController()
-    var isPaused = false {
-        didSet { probe.isPaused = isPaused }
-    }
-}
-
-@MainActor
 final class ShellWindows: NSObject, NSWindowDelegate {
     enum Destination: String, CaseIterable {
         case settings = "Settings"
@@ -20,7 +11,12 @@ final class ShellWindows: NSObject, NSWindowDelegate {
         case about = "About notification-manager"
     }
 
-    let state = ShellState()
+    let state: ShellState
+
+    init(state: ShellState = ShellState()) {
+        self.state = state
+        super.init()
+    }
     var isPaused: Bool {
         get { state.isPaused }
         set { state.isPaused = newValue }
@@ -94,6 +90,8 @@ final class ShellWindows: NSObject, NSWindowDelegate {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let shell = ShellWindows()
+
+    func applicationDidFinishLaunching(_ notification: Notification) { shell.state.restoreDockPreference() }
 
     func applicationDidBecomeActive(_ notification: Notification) { shell.applicationDidBecomeActive() }
 

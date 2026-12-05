@@ -14,7 +14,11 @@ struct ShellView: View {
                 case .settings:
                     Text(shell.isPaused ? "Paused — no automation available" : "Exploratory — no automation available")
                     Toggle("Pause automation", isOn: $shell.isPaused)
-                    Text("No automation is implemented. Dock visibility and login launch settings are coming in a later checkpoint.")
+                    Toggle("Show in Dock", isOn: Binding(get: { shell.showsDockIcon }, set: { shell.setDockVisibility($0) }))
+                    if shell.dockChangeFailed {
+                        Text("Dock visibility could not be changed. Your previous saved preference was kept. Try again.")
+                    }
+                    Text("Pause and Dock visibility are saved on this Mac. No automation is implemented. Login launch is coming in the next slice.")
                         .foregroundStyle(.secondary)
                 case .probe:
                     ProbeView(probe: shell.probe)
