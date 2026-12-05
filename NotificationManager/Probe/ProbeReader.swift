@@ -3,6 +3,7 @@ import os
 /// Created and used exclusively on the serial worker. Elements never cross isolation boundaries.
 protocol ProbeReader: SendableMetatype {
     associatedtype Element: Hashable
+    func evidence() -> ProbeEvidence
     func root() throws -> Element
     func role(of element: Element) throws -> ProbeRole
     func childCount(of element: Element) throws -> Int
@@ -15,4 +16,8 @@ final class ProbeCancellation: Sendable {
     private let state = OSAllocatedUnfairLock(initialState: false)
     var isCancelled: Bool { state.withLock { $0 } }
     func cancel() { state.withLock { $0 = true } }
+}
+
+extension ProbeReader {
+    func evidence() -> ProbeEvidence { ProbeEvidence() }
 }

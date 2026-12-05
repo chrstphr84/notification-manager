@@ -88,6 +88,9 @@ struct ProbeTraversal {
                 report.status = .failed
             }
         }
+        report.evidence = reader.evidence()
+        report.failures.formUnion(report.evidence.metadataFailures)
+        if report.evidence.metadataTruncated { report.limitsReached.insert(.metadata) }
         if cancellation.isCancelled { report.status = .cancelled }
         if report.status == .completed, !report.limitsReached.isEmpty || !report.failures.isEmpty {
             report.status = .partial

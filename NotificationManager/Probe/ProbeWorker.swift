@@ -10,7 +10,7 @@ actor ProbeWorker {
     func run<R: ProbeReader>(
         limits: ProbeLimits = ProbeLimits(),
         cancellation: ProbeCancellation = ProbeCancellation(),
-        makeReader: @escaping @Sendable () -> R
+        makeReader: @escaping @Sendable () throws -> R
     ) async throws -> ProbeReport {
         guard !isRunning else { throw ProbeStartError.alreadyRunning }
         isRunning = true
@@ -25,8 +25,20 @@ actor ProbeWorker {
                         return
                     }
                     // The reader and all of its elements are created, used and released here.
-                    let report = ProbeTraversal.run(reader: makeReader(), limits: limits, cancellation: cancellation)
-                    continuation.resume(returning: report)
+                    do {
+                        let report = ProbeTraversal.run(reader: try makeReader(), limits: limits, cancellation: cancellation)
+                        continuation.resume(returning: report)
+                    } catch {
+                        let failure = error as? ProbeFailure ?? .unknown
+                        let status: ProbeStatus
+                        switch failure {
+                        case .permissionRequired: status = .permissionRequired
+                        case .targetUnavailable: status = .targetUnavailable
+                        case .unsupported: status = .unsupported
+                        default: status = cancellation.isCancelled ? .cancelled : .failed
+                        }
+                        continuation.resume(returning: ProbeReport(status: status, failures: [failure]))
+                    }
                 }
             }
         } onCancel: {

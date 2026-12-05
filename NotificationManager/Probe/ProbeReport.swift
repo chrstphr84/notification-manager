@@ -1,15 +1,16 @@
 import Foundation
 
 enum ProbeRole: Sendable { case application, group, item, other }
-enum ProbeFailure: Error, Sendable { case unavailable, wrongType, timeout, staleElement, targetExited, permissionRevoked, repeatedElement, invalidResponse, unknown }
-enum ProbeLimit: Sendable { case nodes, depth, children, deadline }
-enum ProbeStatus: Sendable { case completed, partial, cancelled, failed }
+enum ProbeFailure: Error, Sendable { case permissionRequired, targetUnavailable, unsupported, unavailable, wrongType, timeout, staleElement, targetExited, permissionRevoked, repeatedElement, invalidResponse, unknown }
+enum ProbeLimit: Sendable { case nodes, depth, children, deadline, metadata }
+enum ProbeStatus: Sendable { case permissionRequired, targetUnavailable, unsupported, completed, partial, cancelled, failed }
 
 struct ProbeReport: Sendable {
     var status: ProbeStatus = .completed
     var visitedCount = 0
     var limitsReached: Set<ProbeLimit> = []
     var failures: Set<ProbeFailure> = []
+    var evidence = ProbeEvidence()
 }
 
 struct ProbeLimits: Sendable {
@@ -37,4 +38,14 @@ struct ProbeStringSummary: Sendable {
         scalarCount = min(count, cap)
         isTruncated = count > cap
     }
+}
+
+struct ProbeEvidence: Sendable {
+    var target: NotificationCenterTarget?
+    var elementsWithIdentifiers = 0
+    var elementsWithTextAttributes = 0
+    var elementsWithActions = 0
+    var possibleDismissActions = 0
+    var metadataTruncated = false
+    var metadataFailures: Set<ProbeFailure> = []
 }

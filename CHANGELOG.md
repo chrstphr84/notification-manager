@@ -2,6 +2,12 @@
 
 Human-readable project changes. The application will bundle this file and display it offline; documentation milestones are not app releases.
 
+## Unreleased
+
+### Added
+- Target-scoped read-only AX adapter with explicit trust controls, per-element PID validation and checked CF bridging.
+- Structural counts for exposed identifiers, text attributes and possible action names; no notification strings retained.
+
 ## 0.1.0-shell.1 — 2026-12-04
 
 Development checkpoint; manual menu/keyboard/Quit QA remains pending. No live Accessibility reader yet.

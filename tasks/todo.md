@@ -107,7 +107,7 @@ Use the build/test commands in [plan.md](plan.md). Feature paths below are relat
 - [x] Relevant tests and build pass, or setup blockers are explicitly recorded. 13 tests passed on the target Mac.
 - [x] Runtime evidence and remaining manual checks are recorded without personal content. See docs/checkpoint-b.md.
 - [x] Focused review finds no unnecessary dependencies, duplication, retained data or speculative abstractions. See docs/checkpoint-b.md.
-- [ ] Owner reviews concrete results before the next pair of tasks.
+- [x] Owner reviews concrete results before the next pair of tasks. Owner: “Looks good,” 2026-12-04.
 
 ## Task 5: Permission and target-scoped read adapter
 
