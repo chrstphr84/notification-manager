@@ -2,12 +2,16 @@
 
 Human-readable project changes. The application will bundle this file and display it offline; documentation milestones are not app releases.
 
-## Unreleased
+## 0.1.0-settings.1 — 2026-12-05
+
+Development build 5; native Dock/restart/login QA remains pending.
 
 ### Added
 - Persistent global pause, restored before manual probe admission.
 - Optional Dock visibility, saved only after a successful policy change, with explicit failure feedback.
-- Isolated settings regression tests; 35 tests pass at the settings checkpoint.
+- Dock/Finder reopen opens Settings when no windows are visible.
+- Open at Login uses the actual macOS registration/approval state, with explicit changes and failure feedback. No registration changes happen on startup or recheck.
+- Isolated preference and login-service tests; all 42 tests pass.
 
 ## 0.1.0-probe.4 — 2026-12-05
 

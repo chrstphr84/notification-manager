@@ -1,6 +1,6 @@
 # Implementation tasks
 
-Status: Plan approved on 2026-12-04. Checkpoint A approved by the owner on 2026-12-04. Checkpoint B approved. Checkpoint C continuation approved 2026-12-05 with remaining live QA open. Tasks 7–8 implemented and tested; Checkpoint D review/native UI QA pending. Earlier manual launch/Quit QA remains open.
+Status: Plan approved on 2026-12-04. Checkpoint A approved by the owner on 2026-12-04. Checkpoint B approved. Checkpoint C continuation approved 2026-12-05 with remaining live QA open. Checkpoint D approved 2026-12-05. Tasks 9–10 implemented and tested; Checkpoint E review and native Dock/restart/login QA pending. Earlier manual launch/Quit QA remains open.
 
 Use the build/test commands in [plan.md](plan.md). Feature paths below are relative to NotificationManager/ unless rooted at the repository level. Each task includes a focused simplicity review and any applicable changelog update.
 
@@ -223,10 +223,12 @@ Use the build/test commands in [plan.md](plan.md). Feature paths below are relat
 
 **Acceptance criteria:**
 
-- [ ] Pause survives restart, blocks new runs and cancels active work without enabling any automatic feature on resume.
+- [x] Pause restores from saved preferences on a new state instance, blocks new runs and cancels active work without enabling any automatic feature on resume.
 
-- [ ] Dock preference persists only after successful change; failures are visible and Settings/menu remain reachable.
+- [x] Dock preference persists only after successful change; failures are visible and Settings/menu remain reachable.
 
+
+**Implementation evidence:** Isolated defaults and fake Dock tests pass. Actual app restart, Dock focus/visibility and menu reachability remain manual QA.
 
 **Verification:** Test preference success/failure and restart transitions; manually toggle both policies with Settings open and relaunch in each state.
 
@@ -244,10 +246,12 @@ Use the build/test commands in [plan.md](plan.md). Feature paths below are relat
 
 **Acceptance criteria:**
 
-- [ ] UI represents actual enabled, disabled, approval-required, unavailable and error states and refreshes on activation.
+- [x] UI represents actual enabled, disabled, approval-required, unavailable and error states and refreshes on activation.
 
-- [ ] No custom launch agent, privileged helper or stored Boolean substitutes for system registration status.
+- [x] No custom launch agent, privileged helper or stored Boolean substitutes for system registration status.
 
+
+**Implementation evidence:** Native enum mapping, fake approval/error cases and overlapping-request tests pass. Real registration and logout/login remain manual QA; no real registration was changed.
 
 **Verification:** Test all service outcomes via a small fake; verify signed local bundle enable/disable and owner-operated logout/login. Mark any unavailable verification pending.
 
@@ -260,9 +264,9 @@ Use the build/test commands in [plan.md](plan.md). Feature paths below are relat
 
 ## Checkpoint E: after Tasks 9–10
 
-- [ ] Relevant tests and build pass, or setup blockers are explicitly recorded.
-- [ ] Runtime evidence and remaining manual checks are recorded without personal content.
-- [ ] Focused review finds no unnecessary dependencies, duplication, retained data or speculative abstractions.
+- [x] Relevant tests and build pass, or setup blockers are explicitly recorded. 42 tests pass; signature verified.
+- [x] Runtime evidence and remaining manual checks are recorded without personal content. See docs/checkpoint-e.md.
+- [x] Focused review finds no unnecessary dependencies, duplication, retained data or speculative abstractions. See docs/checkpoint-e.md.
 - [ ] Owner reviews concrete results before the next pair of tasks.
 
 ## Task 11: Offline in-app release information

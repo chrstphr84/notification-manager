@@ -50,4 +50,17 @@ struct ShellWindowsTests {
         #expect(!window.isVisible)
     }
 
+    @Test func dockReopenCreatesSettingsOnlyWhenNoWindowIsVisible() throws {
+        let suite = "notification-manager-reopen.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let shell = ShellWindows(state: ShellState(defaults: defaults, dockPolicy: TestDockPolicy()))
+        let delegate = AppDelegate(shell: shell)
+        #expect(delegate.applicationShouldHandleReopen(NSApplication.shared, hasVisibleWindows: true))
+        #expect(shell.window(for: .settings) == nil)
+        #expect(!delegate.applicationShouldHandleReopen(NSApplication.shared, hasVisibleWindows: false))
+        let settings = try #require(shell.window(for: .settings))
+        settings.close()
+    }
+
 }

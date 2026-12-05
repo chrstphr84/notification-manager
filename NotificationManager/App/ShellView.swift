@@ -18,7 +18,28 @@ struct ShellView: View {
                     if shell.dockChangeFailed {
                         Text("Dock visibility could not be changed. Your previous saved preference was kept. Try again.")
                     }
-                    Text("Pause and Dock visibility are saved on this Mac. No automation is implemented. Login launch is coming in the next slice.")
+                    Text("Pause and Dock visibility are saved on this Mac. Resume never starts a probe automatically.")
+                        .foregroundStyle(.secondary)
+                    Divider()
+                    Toggle("Open at Login", isOn: Binding(get: { shell.login.isRegistered }, set: { enabled in
+                        Task { await shell.login.setEnabled(enabled) }
+                    }))
+                    .disabled(shell.login.isUpdating || !shell.login.isAvailable)
+                    Text(shell.login.statusText)
+                    if shell.login.isUpdating {
+                        HStack {
+                            ProgressView().controlSize(.small)
+                            Text("Updating login registration…")
+                        }
+                    }
+                    if let failure = shell.login.failureText { Text(failure) }
+                    HStack {
+                        Button("Recheck Login Status") { shell.login.refresh() }
+                            .disabled(shell.login.isUpdating)
+                        Button("Login Items Settings…") { shell.login.openSystemSettings() }
+                    }
+                    Text("Login launch uses this app’s current location. Keep it in a stable location before enabling. macOS may require approval in Login Items.")
+                        .font(.callout)
                         .foregroundStyle(.secondary)
                 case .probe:
                     ProbeView(probe: shell.probe)

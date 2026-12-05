@@ -1,5 +1,4 @@
 import AppKit
-import Observation
 import SwiftUI
 
 @MainActor
@@ -51,8 +50,17 @@ final class ShellWindows: NSObject, NSWindowDelegate {
             window.delegate = self
             window.title = destination.rawValue
             window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
-            window.setContentSize(destination == .probe ? NSSize(width: 620, height: 640) : NSSize(width: 460, height: 300))
-            window.minSize = destination == .probe ? NSSize(width: 480, height: 480) : NSSize(width: 380, height: 240)
+            switch destination {
+            case .probe:
+                window.setContentSize(NSSize(width: 620, height: 640))
+                window.minSize = NSSize(width: 480, height: 480)
+            case .settings:
+                window.setContentSize(NSSize(width: 520, height: 480))
+                window.minSize = NSSize(width: 420, height: 360)
+            case .about, .changelog:
+                window.setContentSize(NSSize(width: 460, height: 300))
+                window.minSize = NSSize(width: 380, height: 240)
+            }
             window.collectionBehavior.insert(.moveToActiveSpace)
             window.isReleasedWhenClosed = false
             window.center()
@@ -60,6 +68,7 @@ final class ShellWindows: NSObject, NSWindowDelegate {
         }
         pendingDestination = destination
         if destination == .probe { state.probe.recheckPermission() }
+        if destination == .settings { state.login.refresh() }
         // Menu actions must finish before activation/window ordering, otherwise the
         // status menu can restore focus to the previously active application.
         return Task { @MainActor [weak self] in
@@ -72,6 +81,7 @@ final class ShellWindows: NSObject, NSWindowDelegate {
 
     func applicationDidBecomeActive() {
         state.probe.recheckPermission()
+        state.login.refresh()
         presentRequestedWindow()
     }
 
@@ -89,7 +99,24 @@ final class ShellWindows: NSObject, NSWindowDelegate {
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    let shell = ShellWindows()
+    let shell: ShellWindows
+
+    override init() {
+        shell = ShellWindows()
+        super.init()
+    }
+
+    init(shell: ShellWindows) {
+        self.shell = shell
+        super.init()
+    }
+
+    // https://developer.apple.com/documentation/appkit/nsapplicationdelegate/applicationshouldhandlereopen(_:hasvisiblewindows:)
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        guard !hasVisibleWindows else { return true }
+        shell.show(.settings)
+        return false
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) { shell.state.restoreDockPreference() }
 

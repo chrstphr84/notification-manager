@@ -5,6 +5,7 @@ import Observation
 @Observable
 final class ShellState {
     let probe: ProbeController
+    let login = LoginLaunchController()
     var isPaused: Bool {
         didSet {
             defaults.set(isPaused, forKey: "automationPaused")

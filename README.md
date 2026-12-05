@@ -4,7 +4,7 @@ Exploratory work on a local macOS menu bar utility for notification rules and re
 
 The intention is to reduce notification clutter using explicit, understandable rules, previews, and user control. Feasibility comes first: macOS does not provide general third-party notification management through User Notifications. Accessibility may expose useful Notification Center UI, but its reliability and available information must be measured on the target Mac.
 
-**Status:** approved specifications and plan. The signed shell, per-run content inspection and sanitized export build and pass 33 tests. Live content/notification evidence and native Save panel QA remain unverified. The app includes independent Settings/About/probe windows and in-memory pause. Dock/login preferences and the in-app changelog remain later tasks. No guarantees of compatibility, reliability, delivery, cleanup, or future features. Do not rely on this project for important alerts.
+**Status:** approved specifications and plan. The signed shell, per-run content inspection and sanitized export build and pass 42 tests. Live content/notification evidence and native Save panel QA remain unverified. The app includes independent Settings/About/probe windows and persistent pause. Pause/Dock preferences persist locally, and Open at Login reflects macOS service state. The in-app changelog and final feasibility review remain later tasks. No guarantees of compatibility, reliability, delivery, cleanup, or future features. Do not rely on this project for important alerts.
 
 ## Direction
 
@@ -37,9 +37,9 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project Not
 open build/Build/Products/Debug/NotificationManager.app
 ```
 
-The bundle identifier is `com.chrstphr84.notification-manager`. Default version is 0.1.0, build 4, with `NMBuildLabel=development`. For future tagged release builds, verify a clean checkout at the intended annotated tag, then pass `NM_BUILD_LABEL` equal to that tag, `MARKETING_VERSION` equal to its numeric version, and a monotonically increasing `CURRENT_PROJECT_VERSION`. Documentation-only tags do not produce release binaries. Do not claim a release build from an untagged or dirty checkout. No release automation exists yet.
+The bundle identifier is `com.chrstphr84.notification-manager`. Default version is 0.1.0, build 5, with `NMBuildLabel=development`. For future tagged release builds, verify a clean checkout at the intended annotated tag, then pass `NM_BUILD_LABEL` equal to that tag, `MARKETING_VERSION` equal to its numeric version, and a monotonically increasing `CURRENT_PROJECT_VERSION`. Documentation-only tags do not produce release binaries. Do not claim a release build from an untagged or dirty checkout. No release automation exists yet.
 
-The 33 tests cover bundle configuration, window reuse, pause state, bounded traversal, typed failures, process selection, checked CF bridging, permission controls, live permission refresh, deferred window close, stale-result suppression worker cancellation/overlap, per-run consent, content retention bounds and the export allowlist. Tests passed on this Mac. See [Checkpoint D evidence](docs/checkpoint-d.md) for review and remaining manual checks. macOS 14 is a deployment minimum, not a tested compatibility claim.
+The 42 tests cover bundle configuration, window reuse, pause state, bounded traversal, typed failures, process selection, checked CF bridging, permission controls, live permission refresh, deferred window close, stale-result suppression worker cancellation/overlap, per-run consent, content retention bounds the export allowlist, persisted settings, Dock reopening and login-service status/error transitions. Tests passed on this Mac. See [Checkpoint E evidence](docs/checkpoint-e.md) for review and remaining manual checks. macOS 14 is a deployment minimum, not a tested compatibility claim.
 
 ## Trying the read-only probe
 
@@ -54,6 +54,14 @@ For content feasibility checks, select **Inspect exposed content for the next ru
 After a run, **Preview Sanitized Export…** shows the exact JSON bytes that **Save JSON…** will write to a user-selected file. The schema includes OS/app version, typed status/failures/limits, counts and a target-verified Boolean. It omits all exposed content, raw identifiers, links, process paths and timestamps from notifications. Cancel writes nothing; there is no raw export option. During development, choose ignored `local-only/` as the destination. Manually saved sanitized reports persist until you remove them.
 
 Report only the sanitized counts/status and limitations when sharing results; do not send notification screenshots or personal content. Test denied/granted/revoked permission, empty/open/closed Notification Center, synthetic grouped items and cancellation before claiming feasibility.
+
+## General settings
+
+**Pause automation** is saved on this Mac and restored before a manual probe can run. Resuming never starts a probe automatically. **Show in Dock** switches between a menu bar utility and a Dock-visible app; the preference is saved only after a successful change. Failures show guidance and keep the previous saved preference. The menu remains available in both modes. Clicking the Dock icon or reopening the running app opens Settings when all windows are closed; cold launch remains windowless.
+
+**Open at Login** reads the actual `SMAppService.mainApp` status. A checked control with an approval-required message means registration exists but the app is not yet eligible to launch. Use **Login Items Settings…** to review approval, or **Recheck Login Status** to refresh. Initialization, activation and recheck do not register or unregister anything. Changes happen only when you use the control; errors retain the real system state. No login Boolean is saved in app preferences.
+
+Use a signed app at a stable location before enabling login launch. Native Dock/focus behavior, persistence across an actual restart, and signed-bundle enable/disable plus logout/login QA remain unverified. The automated tests use isolated preferences and fake login services; they do not establish real login launch.
 
 ## Private working files
 
