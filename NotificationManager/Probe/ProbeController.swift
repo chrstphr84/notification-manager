@@ -1,0 +1,82 @@
+import Foundation
+import Observation
+
+@MainActor
+@Observable
+final class ProbeController {
+    enum Phase: String { case idle, running, cancelled, permissionRequired, finished, failed }
+    typealias Operation = @Sendable (ProbeCancellation) async throws -> ProbeReport
+
+    private(set) var phase: Phase = .idle
+    private(set) var report: ProbeReport?
+    private(set) var isRunning = false
+    private(set) var permissionGranted: Bool
+    var isPaused = false {
+        didSet { if isPaused { cancel() } }
+    }
+    @ObservationIgnored private let isGranted: @MainActor () -> Bool
+    @ObservationIgnored private let request: @MainActor () -> Void
+    @ObservationIgnored private let run: Operation
+    @ObservationIgnored private var task: Task<Void, Never>?
+    @ObservationIgnored private var token: ProbeCancellation?
+    @ObservationIgnored private var runID: UUID?
+
+    init(isGranted: @escaping @MainActor () -> Bool = AccessibilityTrust.isGranted,
+         request: @escaping @MainActor () -> Void = AccessibilityTrust.request,
+         run: Operation? = nil) {
+        self.isGranted = isGranted
+        self.request = request
+        permissionGranted = isGranted()
+        let worker = ProbeWorker()
+        self.run = run ?? { token in
+            try await worker.run(cancellation: token) { try AccessibilityReader(cancellation: token) }
+        }
+    }
+
+    var canRun: Bool { !isRunning && !isPaused && permissionGranted }
+
+    func requestPermission() {
+        request()
+        recheckPermission()
+    }
+
+    func recheckPermission() { permissionGranted = isGranted() }
+
+    func start() {
+        guard !isRunning, !isPaused else { return }
+        recheckPermission()
+        guard permissionGranted else { phase = .permissionRequired; return }
+        let id = UUID()
+        let cancellation = ProbeCancellation()
+        runID = id
+        token = cancellation
+        report = nil
+        isRunning = true
+        phase = .running
+        task = Task {
+            defer { isRunning = false; token = nil; task = nil }
+            do {
+                let result = try await run(cancellation)
+                guard runID == id, !cancellation.isCancelled else { return }
+                report = result
+                phase = .finished
+            } catch {
+                guard runID == id, !cancellation.isCancelled else { return }
+                phase = .failed
+            }
+        }
+    }
+
+    func cancel() {
+        runID = nil
+        token?.cancel()
+        task?.cancel()
+        report = nil
+        phase = .cancelled
+        // Admission stays closed until any in-flight call actually returns.
+    }
+
+    func clearAndCancel() { cancel(); phase = .idle }
+
+    func waitForCompletion() async { await task?.value }
+}

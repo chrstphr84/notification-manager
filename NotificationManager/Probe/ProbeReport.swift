@@ -8,6 +8,8 @@ enum ProbeStatus: Sendable { case permissionRequired, targetUnavailable, unsuppo
 struct ProbeReport: Sendable {
     var status: ProbeStatus = .completed
     var visitedCount = 0
+    let osVersion = ProcessInfo.processInfo.operatingSystemVersionString
+    let appVersion = "\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "unknown") (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "unknown"))"
     var limitsReached: Set<ProbeLimit> = []
     var failures: Set<ProbeFailure> = []
     var evidence = ProbeEvidence()

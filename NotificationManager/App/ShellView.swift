@@ -17,15 +17,14 @@ struct ShellView: View {
                     Text("No automation is implemented. Dock visibility and login launch settings are coming in a later checkpoint.")
                         .foregroundStyle(.secondary)
                 case .probe:
-                    Label("Probe not available yet", systemImage: "info.circle")
-                    Text("This checkpoint does not read Notification Center. A later checkpoint will add an explicitly started, read-only inspection with Accessibility permission.")
+                    ProbeView(probe: shell.probe)
                 case .changelog:
                     Text("The offline changelog viewer is not available yet. Project changes are recorded in CHANGELOG.md in the repository.")
                 case .about:
                     Text("notification-manager")
                         .font(.headline)
                     Text(versionDescription)
-                    Text("Exploratory work. No notification access or cleanup is available. Do not rely on this app for important alerts.")
+                    Text("Exploratory work. Notification Center inspection is manual and read-only. No cleanup is available. Do not rely on this app for important alerts.")
                 }
             }
             .textSelection(.enabled)

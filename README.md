@@ -4,7 +4,7 @@ Exploratory work on a local macOS menu bar utility for notification rules and re
 
 The intention is to reduce notification clutter using explicit, understandable rules, previews, and user control. Feasibility comes first: macOS does not provide general third-party notification management through User Notifications. Accessibility may expose useful Notification Center UI, but its reliability and available information must be measured on the target Mac.
 
-**Status:** approved capability map and specifications; implementation plan approved; signed menu bar shell and synthetic probe core build and pass 13 tests. The app contains menu commands, independent Settings and About windows, in-memory pause, and explanatory placeholders for the probe and changelog viewer. The bounded probe core is tested with synthetic data only; no live Accessibility reader exists. Notification access is unverified. No guarantees of compatibility, reliability, delivery, cleanup, or future features. Do not rely on this project for important alerts.
+**Status:** approved specifications and plan. The signed shell and manual structural AX probe build and pass 20 tests. Live permission and notification evidence remain unverified. The app includes independent Settings/About/probe windows and in-memory pause. Dock/login preferences, content inspection, report export and the in-app changelog remain later tasks. No guarantees of compatibility, reliability, delivery, cleanup, or future features. Do not rely on this project for important alerts.
 
 ## Direction
 
@@ -13,7 +13,7 @@ The intention is to reduce notification clutter using explicit, understandable r
 3. A rule engine with preview before automatic actions, and the first integration supported by evidence, potentially completed AirDrop file routing.
 4. Link archiving, calendar matching, and app-owned reminders or digests as reliable source data becomes available.
 
-The approved [capability map](CAPABILITY-MAP.md) defines module boundaries. Approved specifications: [app shell](SPEC-app-shell.md) and [read-only probe](SPEC-notification-access.md). Later notification actions require a separate specification and evidence; these drafts authorize no dismissal.
+The approved [capability map](CAPABILITY-MAP.md) defines module boundaries. Approved specifications: [app shell](SPEC-app-shell.md) and [read-only probe](SPEC-notification-access.md). Later notification actions require a separate specification and evidence; these specifications authorize no dismissal.
 
 ## Technology and development
 
@@ -39,7 +39,15 @@ open build/Build/Products/Debug/NotificationManager.app
 
 The bundle identifier is `com.chrstphr84.notification-manager`. Default version is 0.1.0, build 1, with `NMBuildLabel=development`. For future tagged release builds, verify a clean checkout at the intended annotated tag, then pass `NM_BUILD_LABEL` equal to that tag, `MARKETING_VERSION` equal to its numeric version, and a monotonically increasing `CURRENT_PROJECT_VERSION`. Documentation-only tags do not produce release binaries. Do not claim a release build from an untagged or dirty checkout. No release automation exists yet.
 
-The 13 Swift Testing tests cover bundle configuration, independent window reuse, pause state, traversal limits, typed failures, cycle detection and worker cancellation/overlap. Tests passed on this Mac; manual menu, keyboard, VoiceOver, appearance and Quit QA remain pending. See [Checkpoint B evidence](docs/checkpoint-b.md). macOS 14 is the deployment minimum, not a tested compatibility claim. No AX calls, network requests, permission prompts or automation are present in the bootstrap.
+The 20 tests cover bundle configuration, window reuse, pause state, bounded traversal, typed failures, process selection, checked CF bridging, permission controls, stale-result suppression and worker cancellation/overlap. Tests passed on this Mac. See [Checkpoint C evidence](docs/checkpoint-c.md) for review and remaining manual checks. macOS 14 is a deployment minimum, not a tested compatibility claim.
+
+## Trying the read-only probe
+
+Quit any older running copy from its bell menu before reopening the newly built app. Choose **Read-only Probe…** from that menu. Use **Request Accessibility Access** only when ready, grant access to this app in System Settings → Privacy & Security → Accessibility, then **Recheck Permission**. Granting access never starts a scan.
+
+Manually open Notification Center with nonsensitive test notifications, then choose **Run Read-only Probe**. The scan only reads structural metadata from the verified system Notification Center process. It does not click, scroll, expand, dismiss or change notifications. Raw notification text, identifier values and descriptions are not read. Results remain in memory and clear on close, pause, cancellation or Clear. Source identity, item identity, timestamps and dismissal semantics remain unverified, even if an action name is exposed. There is no export, telemetry or network access.
+
+Report only the sanitized counts/status and limitations when sharing results; do not send notification screenshots or personal content. Test denied/granted/revoked permission, empty/open/closed Notification Center, synthetic grouped items and cancellation before claiming feasibility.
 
 ## Private working files
 

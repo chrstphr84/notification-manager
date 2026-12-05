@@ -5,7 +5,7 @@ import SwiftUI
 @main
 struct NotificationManagerApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
-    @State private var shell = ShellWindows()
+    private var shell: ShellWindows { delegate.shell }
 
     var body: some Scene {
         MenuBarExtra("notification-manager", systemImage: "bell.badge") {

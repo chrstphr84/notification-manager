@@ -1,6 +1,6 @@
 # Implementation tasks
 
-Status: Plan approved on 2026-12-04. Checkpoint A approved by the owner on 2026-12-04. Tasks 3–4 implemented and tested; Checkpoint B and manual UI QA pending. Earlier manual launch/Quit QA remains open.
+Status: Plan approved on 2026-12-04. Checkpoint A approved by the owner on 2026-12-04. Checkpoint B approved. Tasks 5–6 implemented and tested; Checkpoint C live permission/notification QA and review pending. Earlier manual launch/Quit QA remains open.
 
 Use the build/test commands in [plan.md](plan.md). Feature paths below are relative to NotificationManager/ unless rooted at the repository level. Each task includes a focused simplicity review and any applicable changelog update.
 
@@ -117,9 +117,9 @@ Use the build/test commands in [plan.md](plan.md). Feature paths below are relat
 
 **Acceptance criteria:**
 
-- [ ] Trust checks do not prompt; only a dedicated user action can request the system prompt; ambiguous/missing ownership fails closed.
+- [x] Trust checks do not prompt; only a dedicated user action can request the system prompt; ambiguous/missing ownership fails closed.
 
-- [ ] Type-checked CF reads use bounded child ranges and client timeouts; no mutation, events, global tree traversal or database access exists.
+- [x] Type-checked CF reads use bounded child ranges and client timeouts; no mutation, events, global tree traversal or database access exists.
 
 
 **Verification:** Test adapter error mapping and target ambiguity with fixtures; audit each AX call against the approved allowlist; manually verify denied permission and process identity without notification content.
@@ -138,11 +138,11 @@ Use the build/test commands in [plan.md](plan.md). Feature paths below are relat
 
 **Acceptance criteria:**
 
-- [ ] No reads start before Run or on trust grant, startup or resume; only one run is allowed.
+- [x] No reads start before Run or on trust grant, startup or resume; only one run is allowed.
 
-- [ ] Close, Quit, Cancel and in-memory Pause stop scheduling reads and discard stale completions; slow calls leave the UI responsive.
+- [x] Close, Quit, Cancel and in-memory Pause stop scheduling reads and discard stale completions; slow calls leave the UI responsive.
 
-- [ ] Structural mode contains no arbitrary notification strings; result states distinguish unavailable, unsupported, failed and partial.
+- [x] Structural mode contains no arbitrary notification strings; result states distinguish unavailable, unsupported, failed and partial.
 
 
 **Verification:** Test stale completion races, pause/start rejection and cancellation; manually test empty/open/closed Notification Center and slow-reader responsiveness. Record sanitized feasibility evidence privately.
@@ -156,9 +156,9 @@ Use the build/test commands in [plan.md](plan.md). Feature paths below are relat
 
 ## Checkpoint C: after Tasks 5–6
 
-- [ ] Relevant tests and build pass, or setup blockers are explicitly recorded.
-- [ ] Runtime evidence and remaining manual checks are recorded without personal content.
-- [ ] Focused review finds no unnecessary dependencies, duplication, retained data or speculative abstractions.
+- [x] Relevant tests and build pass, or setup blockers are explicitly recorded. 20 tests pass.
+- [x] Runtime evidence and remaining manual checks are recorded without personal content. See docs/checkpoint-c.md.
+- [x] Focused review finds no unnecessary dependencies, duplication, retained data or speculative abstractions. See docs/checkpoint-c.md.
 - [ ] Owner reviews concrete results before the next pair of tasks.
 
 ## Task 7: Per-run ephemeral content inspection

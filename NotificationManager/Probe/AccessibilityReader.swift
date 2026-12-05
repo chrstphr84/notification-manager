@@ -116,6 +116,10 @@ final class AccessibilityReader: ProbeReader {
                 summary.metadataFailures.insert(.wrongType)
                 continue
             }
+            guard name.utf8.prefix(4_097).count <= 4_096 else {
+                summary.metadataTruncated = true
+                continue
+            }
             if known.contains(name) { names.insert(name) }
         }
         return names
