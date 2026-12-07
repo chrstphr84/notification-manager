@@ -1,6 +1,6 @@
 # Implementation plan: menu bar shell and early read-only probe
 
-Status: Approved by the project owner on 2026-12-04. Checkpoint A approved 2026-12-04. Checkpoint B approved. Checkpoint C continuation approved 2026-12-05 with remaining live QA open. Checkpoint D approved 2026-12-05. Tasks 9–10 implemented and tested; Checkpoint E review and native Dock/restart/login QA pending. Task tracking: [todo.md](todo.md).
+Status: Approved by the project owner on 2026-12-04. Checkpoint A approved 2026-12-04. Checkpoint B approved. Checkpoint C continuation approved 2026-12-05 with remaining live QA open. Checkpoint D approved 2026-12-05. Checkpoint E continuation approved 2026-12-07. Task 11 implemented and verified; Task 12 review matrix prepared with live structural evidence and remaining manual QA open. Checkpoint F review pending. Task tracking: [todo.md](todo.md).
 
 ## Outcome and scope
 

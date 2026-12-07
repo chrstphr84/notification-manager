@@ -1,6 +1,6 @@
 # Implementation tasks
 
-Status: Plan approved on 2026-12-04. Checkpoint A approved by the owner on 2026-12-04. Checkpoint B approved. Checkpoint C continuation approved 2026-12-05 with remaining live QA open. Checkpoint D approved 2026-12-05. Tasks 9–10 implemented and tested; Checkpoint E review and native Dock/restart/login QA pending. Earlier manual launch/Quit QA remains open.
+Status: Plan approved on 2026-12-04. Checkpoint A approved by the owner on 2026-12-04. Checkpoint B approved. Checkpoint C continuation approved 2026-12-05 with remaining live QA open. Checkpoint D approved 2026-12-05. Checkpoint E continuation approved 2026-12-07. Task 11 implemented and verified; Task 12 review matrix prepared with live structural evidence and remaining manual QA open. Checkpoint F review pending. Launch/Quit/reopen observed in build 7; remaining desktop QA is tracked in docs/feasibility.md.
 
 Use the build/test commands in [plan.md](plan.md). Feature paths below are relative to NotificationManager/ unless rooted at the repository level. Each task includes a focused simplicity review and any applicable changelog update.
 
@@ -29,7 +29,7 @@ Use the build/test commands in [plan.md](plan.md). Feature paths below are relat
 
 ## Task 2: Minimal reproducible app bundle
 
-- [ ] Complete Task 2.
+- [x] Complete Task 2 (signed bundle, tests and launch/Quit/reopen observed).
 
 **Description:** Create the original native app target, shared scheme, Swift Testing target and release metadata convention.
 
@@ -38,7 +38,7 @@ Use the build/test commands in [plan.md](plan.md). Feature paths below are relat
 - [x] Build a menu bar-only bundle with LSUIElement, Swift 6 mode and the approved deployment minimum.
 
 - [x] Shared scheme runs a meaningful smoke test; local development metadata differs clearly from tagged release metadata.
-  - Two hosted Swift Testing checks passed. Generated plist initially omitted custom metadata; explicit input plist fixes it. Signature verified. Interactive launch/menu/Quit check remains pending.
+  - Two hosted Swift Testing checks passed. Generated plist initially omitted custom metadata; explicit input plist fixes it. Signature verified. Build-7 launch/Quit/reopen observed; broader desktop checks remain in the feasibility matrix.
 
 
 **Verification:** Run the plan build and test commands; inspect built Info.plist and launch/quit the bundle. Record actual commands and signing setup.
@@ -186,7 +186,7 @@ Use the build/test commands in [plan.md](plan.md). Feature paths below are relat
 
 ## Task 8: Previewed sanitized report export
 
-- [ ] Complete Task 8.
+- [x] Complete Task 8 (writer tests, native preview/Cancel and owner-saved export validated; broader accessibility QA remains open).
 
 **Description:** Provide explicit export of structural metadata and typed outcomes only, using the system save panel.
 
@@ -267,20 +267,22 @@ Use the build/test commands in [plan.md](plan.md). Feature paths below are relat
 - [x] Relevant tests and build pass, or setup blockers are explicitly recorded. 42 tests pass; signature verified.
 - [x] Runtime evidence and remaining manual checks are recorded without personal content. See docs/checkpoint-e.md.
 - [x] Focused review finds no unnecessary dependencies, duplication, retained data or speculative abstractions. See docs/checkpoint-e.md.
-- [ ] Owner reviews concrete results before the next pair of tasks.
+- [x] Owner reviews concrete results before the next pair of tasks. Owner: “this looks good. Let’s continue,” 2026-12-07. Remaining platform checks stay open.
 
 ## Task 11: Offline in-app release information
 
-- [ ] Complete Task 11.
+- [x] Complete Task 11 (implementation/resource/UI observation; VoiceOver QA remains open).
 
 **Description:** Bundle the canonical changelog and display accessible selectable text with version/build metadata.
 
 **Acceptance criteria:**
 
-- [ ] Built changelog matches root CHANGELOG.md without a manually edited duplicate; missing-resource fallback is clear.
+- [x] Built changelog matches root CHANGELOG.md without a manually edited duplicate; missing-resource fallback is clear.
 
-- [ ] What’s New reuses one window and works offline; About version/build matches the documented release convention.
+- [x] What’s New reuses one window and works offline; About version/build matches the documented release convention.
 
+
+**Evidence:** 48 tests pass, root/bundle bytes match, and build-7 notes were observed in the existing What’s New tab. See docs/feasibility.md for remaining accessibility checks.
 
 **Verification:** Test resource loading and fallback; compare bundled bytes with the root file and inspect the window with keyboard and VoiceOver.
 
@@ -294,7 +296,7 @@ Use the build/test commands in [plan.md](plan.md). Feature paths below are relat
 
 - [ ] Complete Task 12.
 
-**Description:** Complete target-Mac QA, simplify the implementation and publish only a sanitized readiness summary.
+**Description:** Complete target-Mac QA, simplify the implementation and publish only a sanitized readiness summary. Review is prepared in docs/feasibility.md; controlled permission/grouping/login/accessibility tests remain open. Live structural run: completed, 225 elements, no failures or limits. Owner-supplied saved export validated without publishing it.
 
 **Acceptance criteria:**
 
@@ -302,7 +304,7 @@ Use the build/test commands in [plan.md](plan.md). Feature paths below are relat
 
 - [ ] Review keyboard/VoiceOver, light/dark/increased contrast, lifecycle, privacy, C lifetimes, concurrency and unnecessary abstractions; fixes become separate small tasks if needed.
 
-- [ ] All approved spec criteria have evidence or explicit pending status; native cleanup stays disabled; tag only a reviewed milestone and make no unsupported compatibility claim.
+- [x] All approved spec criteria have evidence or explicit pending status; native cleanup stays disabled; tag only a reviewed milestone and make no unsupported compatibility claim.
 
 
 **Verification:** Run full build/tests and read-only API audit; review sanitized staged files and clean diff; verify remote before publishing. User-operated permission/logout steps remain pending until observed.
@@ -316,9 +318,9 @@ Use the build/test commands in [plan.md](plan.md). Feature paths below are relat
 
 ## Checkpoint F: after Tasks 11–12
 
-- [ ] Relevant tests and build pass, or setup blockers are explicitly recorded.
-- [ ] Runtime evidence and remaining manual checks are recorded without personal content.
-- [ ] Focused review finds no unnecessary dependencies, duplication, retained data or speculative abstractions.
+- [x] Relevant tests and build pass, or setup blockers are explicitly recorded. 48 tests pass; signature and changelog bytes verified.
+- [x] Runtime evidence and remaining manual checks are recorded without personal content. See docs/feasibility.md.
+- [x] Focused review finds no unnecessary dependencies, duplication, retained data or speculative abstractions. Fatal identity-stop gap fixed and regression-tested.
 - [ ] Owner reviews concrete results before the next pair of tasks.
 
 ## Owner-reported shell remediation — 2026-12-05

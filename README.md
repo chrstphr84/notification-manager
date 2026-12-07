@@ -4,7 +4,7 @@ Exploratory work on a local macOS menu bar utility for notification rules and re
 
 The intention is to reduce notification clutter using explicit, understandable rules, previews, and user control. Feasibility comes first: macOS does not provide general third-party notification management through User Notifications. Accessibility may expose useful Notification Center UI, but its reliability and available information must be measured on the target Mac.
 
-**Status:** approved specifications and plan. The signed shell, per-run content inspection and sanitized export build and pass 44 tests. Live content/notification evidence and native Save panel QA remain unverified. The app includes one tabbed main window plus a separate About window and persistent pause. Pause/Dock preferences persist locally, and Open at Login reflects macOS service state. The in-app changelog and final feasibility review remain later tasks. No guarantees of compatibility, reliability, delivery, cleanup, or future features. Do not rely on this project for important alerts.
+**Status:** approved specifications and plan. The signed shell, per-run content inspection and sanitized export build and pass 48 tests. A live structural-only run completed with 225 elements; the owner’s sanitized export was validated. Source/item identity and native cleanup remain unverified. The app includes one tabbed main window plus a separate About window and persistent pause. Pause/Dock preferences persist locally, and Open at Login reflects macOS service state. What’s New includes the offline bundled changelog. The feasibility review records remaining platform QA. No guarantees of compatibility, reliability, delivery, cleanup, or future features. Do not rely on this project for important alerts.
 
 ## Direction
 
@@ -19,7 +19,7 @@ The approved [capability map](CAPABILITY-MAP.md) defines module boundaries. Appr
 
 Use Swift 6 language mode with strict concurrency checking, SwiftUI, and small AppKit/Application Services/Service Management boundaries. Prefer Apple frameworks and original implementations; no third-party dependencies are planned. Read official documentation before choosing APIs. Do not copy or adapt code from other projects or online sources. Documentation is for understanding API contracts; examples in this repository must be original.
 
-Use Agent Skills for specification, planning, incremental development, testing, review, and versioning. Review each milestone for unnecessary dependencies, abstractions, duplication, polling, and retained data. Record meaningful user-facing changes in [CHANGELOG.md](CHANGELOG.md), which the future app will bundle for offline display.
+Use Agent Skills for specification, planning, incremental development, testing, review, and versioning. Review each milestone for unnecessary dependencies, abstractions, duplication, polling, and retained data. Record meaningful user-facing changes in [CHANGELOG.md](CHANGELOG.md), which the app bundles for offline display.
 
 The target Mac runs macOS 27.2.1. Verified toolchain: Xcode 27.2 (27B52), macOS SDK 27.2, Swift 6.4.2. Keep signing team details in ignored `local-only/Signing.xcconfig`:
 
@@ -37,9 +37,9 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project Not
 open build/Build/Products/Debug/NotificationManager.app
 ```
 
-The bundle identifier is `com.chrstphr84.notification-manager`. Default version is 0.1.0, build 6, with `NMBuildLabel=development`. For future tagged release builds, verify a clean checkout at the intended annotated tag, then pass `NM_BUILD_LABEL` equal to that tag, `MARKETING_VERSION` equal to its numeric version, and a monotonically increasing `CURRENT_PROJECT_VERSION`. Documentation-only tags do not produce release binaries. Do not claim a release build from an untagged or dirty checkout. No release automation exists yet.
+The bundle identifier is `com.chrstphr84.notification-manager`. Default version is 0.1.0, build 7, with `NMBuildLabel=development`. For future tagged release builds, verify a clean checkout at the intended annotated tag, then pass `NM_BUILD_LABEL` equal to that tag, `MARKETING_VERSION` equal to its numeric version, and a monotonically increasing `CURRENT_PROJECT_VERSION`. Documentation-only tags do not produce release binaries. Do not claim a release build from an untagged or dirty checkout. No release automation exists yet.
 
-The 44 tests cover bundle configuration, shared-window/tab routing, pause state, bounded traversal, typed failures, process selection, checked CF bridging, permission controls, live permission refresh, deferred window close, stale-result suppression worker cancellation/overlap, per-run consent, content retention bounds the export allowlist, persisted settings, Dock reopening login-service status/error transitions and explicit registration from not-found status. Tests passed on this Mac. See [Checkpoint E evidence](docs/checkpoint-e.md) for review and remaining manual checks. macOS 14 is a deployment minimum, not a tested compatibility claim.
+The 48 tests cover shell routing, preference restoration, login status/error handling, bounded read-only traversal, fatal-stop/cancellation behavior, consent/content retention, export privacy, and bundled changelog/fallback behavior. They pass on this Mac. See the [feasibility/readiness matrix](docs/feasibility.md) for observed results and remaining checks. macOS 14 is a deployment minimum, not a tested compatibility claim.
 
 ## Trying the read-only probe
 
@@ -47,7 +47,7 @@ Quit any older running copy from its bell menu before reopening the newly built 
 
 Manually open Notification Center with nonsensitive test notifications, then choose **Run Read-only Probe**. By default the scan reads structural metadata only, from the verified system Notification Center process. It does not click, scroll, expand, dismiss or change notifications. Raw notification text, identifier values and descriptions are not read in default structural mode. Results remain in memory and clear on close, pause, cancellation or Clear. Source identity, item identity, timestamps and dismissal semantics remain unverified, even if an action name is exposed. There is no telemetry or network access.
 
-Build 3 corrects target discovery for system-launched Notification Center processes without an AppKit launch date. The production process-only check now passes on the target Mac; live AX results are still unverified. Each result includes a run number, finish time and failure explanation.
+Build 3 corrects target discovery for system-launched Notification Center processes without an AppKit launch date. The production process-only check passes on the target Mac. Build 7 additionally completed a structural-only run with 225 elements and no reported failures or limits reached. These are element counts, not notification counts or evidence that cleanup is safe. Each result includes a run number, finish time and failure explanation.
 
 For content feasibility checks, select **Inspect exposed content for the next run only** before Run. This reads exposed title/description/value/identifier/URL strings into a separate temporary view, capped at 64 values and 4,096 Unicode scalars per value. Consent resets when Run is clicked; a subsequent run requires opting in again. Values clear on next run, close, pause, cancellation or Clear. They are observations, not proof of stable source/item identity or safe dismissal. Use nonsensitive test notifications. App-level clearing is not a secure-memory-erasure guarantee.
 
@@ -57,7 +57,7 @@ Report only the sanitized counts/status and limitations when sharing results; do
 
 ## Main window
 
-General, Read-only Probe and What’s New are tabs in one main window. Each menu command selects its tab and brings that window forward; About remains a separate window. Closing the main window clears probe data, and leaving the Probe tab cancels/clears its temporary results and content. What’s New is still a placeholder until the roadmap's changelog resource task is implemented. Automatic native window tabbing is disabled so these windows cannot be silently grouped by the system preference.
+General, Read-only Probe and What’s New are tabs in one main window. Each menu command selects its tab and brings that window forward; About remains a separate window. Closing the main window clears probe data, and leaving the Probe tab cancels/clears its temporary results and content. What’s New displays the canonical CHANGELOG.md bundled with the app, with selectable offline text and a missing-resource fallback. Automatic native window tabbing is disabled so these windows cannot be silently grouped by the system preference.
 
 ## General settings
 

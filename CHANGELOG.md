@@ -1,6 +1,21 @@
 # Changelog
 
-Human-readable project changes. The application will bundle this file and display it offline; documentation milestones are not app releases.
+Human-readable project changes. The application bundles this file and displays it offline; documentation milestones are not app releases.
+
+## 0.1.0-settings.3 — 2026-12-07
+
+Development build 7. Exploratory shell checkpoint; native cleanup remains disabled and final platform QA remains open.
+
+### Added
+- Offline, selectable in-app changelog in What’s New, bundled directly from the canonical root file.
+- Clear fallback if release notes are missing or unreadable.
+- Feasibility/readiness evidence matrix separating tests, observations and pending platform checks.
+
+### Fixed
+- Stop traversal immediately after fatal process-identity or permission failures, including optional metadata reads.
+
+### Verified
+- 48 tests pass, including exact changelog resource bytes, offline fallback and fatal-stop regressions.
 
 ## 0.1.0-settings.2 — 2026-12-05
 
