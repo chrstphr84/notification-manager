@@ -44,7 +44,7 @@ struct ShellView: View {
                 case .probe:
                     ProbeView(probe: shell.probe)
                 case .changelog:
-                    Text("The offline changelog viewer is not available yet. Project changes are recorded in CHANGELOG.md in the repository.")
+                    ChangelogView()
                 case .about:
                     Text("notification-manager")
                         .font(.headline)
