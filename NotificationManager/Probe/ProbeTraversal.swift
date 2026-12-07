@@ -26,7 +26,7 @@ struct ProbeTraversal {
         func record(_ error: Error) {
             let failure = error as? ProbeFailure ?? .unknown
             report.failures.insert(failure)
-            if failure == .permissionRevoked || failure == .targetExited { stopped = true }
+            if failure.stopsTraversal { stopped = true }
         }
 
         func visit(_ element: R.Element, depth: Int) {

@@ -1,7 +1,20 @@
 import Foundation
 
 enum ProbeRole: Sendable { case application, group, item, other }
-enum ProbeFailure: Error, Sendable { case permissionRequired, targetUnavailable, targetIdentityUnavailable, targetIdentityMismatch, ambiguousTarget, unsupported, unavailable, wrongType, timeout, staleElement, targetExited, permissionRevoked, repeatedElement, invalidResponse, unknown }
+enum ProbeFailure: Error, Sendable {
+    case permissionRequired, targetUnavailable, targetIdentityUnavailable, targetIdentityMismatch
+    case ambiguousTarget, unsupported, unavailable, wrongType, timeout, staleElement
+    case targetExited, permissionRevoked, repeatedElement, invalidResponse, unknown
+
+    var stopsTraversal: Bool {
+        switch self {
+        case .permissionRequired, .permissionRevoked, .targetExited, .targetUnavailable,
+             .targetIdentityUnavailable, .targetIdentityMismatch, .ambiguousTarget, .unsupported:
+            return true
+        default: return false
+        }
+    }
+}
 enum ProbeLimit: Sendable { case nodes, depth, children, deadline, metadata, content }
 enum ProbeStatus: Sendable { case permissionRequired, targetUnavailable, unsupported, completed, partial, cancelled, failed }
 

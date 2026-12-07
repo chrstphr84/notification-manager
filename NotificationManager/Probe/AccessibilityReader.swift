@@ -102,7 +102,7 @@ final class AccessibilityReader: ProbeReader {
             if !names.isDisjoint(with: ["AXTitle", "AXDescription", "AXValue"]) {
                 summary.elementsWithTextAttributes += 1
             }
-        } else { summary.metadataFailures.insert(Self.failure(for: attributeError)) }
+        } else { try recordMetadataFailure(attributeError) }
         try beforeRead(element)
         var actions: CFArray?
         let actionError = AXUIElementCopyActionNames(element, &actions)
@@ -110,7 +110,7 @@ final class AccessibilityReader: ProbeReader {
             let names = boundedNames(actions)
             if !names.isEmpty { summary.elementsWithActions += 1 }
             summary.possibleDismissActions += names.intersection(["AXClose", "AXDismiss", "AXCancel"]).count
-        } else { summary.metadataFailures.insert(Self.failure(for: actionError)) }
+        } else { try recordMetadataFailure(actionError) }
         return exposed
     }
 
@@ -121,7 +121,7 @@ final class AccessibilityReader: ProbeReader {
             var value: CFTypeRef?
             let error = AXUIElementCopyAttributeValue(element, attribute.rawValue as CFString, &value)
             guard error == .success, let value else {
-                summary.metadataFailures.insert(Self.failure(for: error))
+                try recordMetadataFailure(error)
                 continue
             }
             let text: String?
@@ -155,6 +155,12 @@ final class AccessibilityReader: ProbeReader {
             if known.contains(name) { names.insert(name) }
         }
         return names
+    }
+
+    private func recordMetadataFailure(_ error: AXError) throws {
+        let failure = Self.failure(for: error)
+        summary.metadataFailures.insert(failure)
+        if failure.stopsTraversal { throw failure }
     }
 
     private func check(_ error: AXError) throws {

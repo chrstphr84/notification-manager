@@ -43,6 +43,15 @@ struct ProbeTraversalTests {
         #expect(report.status == .partial)
     }
 
+    @Test(arguments: [ProbeFailure.permissionRequired, .permissionRevoked, .targetExited, .targetUnavailable,
+                      .targetIdentityUnavailable, .targetIdentityMismatch, .ambiguousTarget, .unsupported])
+    func fatalIdentityAndPermissionFailuresStopTraversal(failure: ProbeFailure) {
+        let report = ProbeTraversal.run(reader: TreeReader(failure: failure))
+        #expect(report.visitedCount == 1)
+        #expect(report.failures == [failure])
+        #expect(report.status == .partial)
+    }
+
     @Test func respectsCancellationAndDeadlineBeforeReading() {
         let cancellation = ProbeCancellation()
         cancellation.cancel()
