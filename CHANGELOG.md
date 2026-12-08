@@ -2,6 +2,19 @@
 
 Human-readable project changes. The application bundles this file and displays it offline; documentation milestones are not app releases.
 
+## 0.1.0-rules.1 — 2026-12-08
+
+Development build 8. Rule evaluator checkpoint; the sample playground UI is not available yet. Native cleanup remains disabled.
+
+### Added
+- In-memory rule evaluation for keeping the newest N items, age limits and explicit source-specific supersession.
+- Typed per-rule explanations, conservative handling of missing metadata, deterministic identity ordering and bounded inputs.
+- Exact UTF-8 identifier comparison, disabled-by-default rules and cooperative cancellation.
+
+### Verified
+- Synthetic tests cover retention relevance, cutoff boundaries, supersession, validation, cancellation and maximum supported input.
+- No live notification adapter, action executor, persistence or automatic evaluation is connected.
+
 ## 0.1.0-settings.3 — 2026-12-07
 
 Development build 7. Exploratory shell checkpoint; native cleanup remains disabled and final platform QA remains open.

@@ -4,15 +4,15 @@ Status: Approved by the owner on 2026-12-08. [Plan](plan.md); [approved specific
 
 ## Task 1: Retention evaluation
 
-- [ ] Complete Task 1.
+- [x] Complete Task 1.
 
 **Description:** Implement immutable request/result models, complete-request validation, keep-last-N and age evaluation as a testable core.
 
 **Acceptance criteria:**
 
-- [ ] Newest N are kept; older excess and strictly older-than-cutoff items are cleanup candidates, with typed reasons.
-- [ ] Missing/future/nonfinite times, duplicate IDs, invalid parameters, token limits and oversized requests follow the spec without partial results.
-- [ ] Explicit time, deterministic ordering, cancellation checks and union aggregation leave inputs unchanged.
+- [x] Newest N are kept; older excess and strictly older-than-cutoff items are cleanup candidates, with typed reasons.
+- [x] Missing/future/nonfinite times, duplicate IDs, invalid parameters, token limits and oversized requests follow the spec without partial results.
+- [x] Explicit time, deterministic ordering, cancellation checks and union aggregation leave inputs unchanged.
 
 **Dependencies:** None.
 
@@ -22,15 +22,15 @@ Status: Approved by the owner on 2026-12-08. [Plan](plan.md); [approved specific
 
 ## Task 2: Supersession evaluation
 
-- [ ] Complete Task 2.
+- [x] Complete Task 2.
 
 **Description:** Extend the evaluator with explicitly configured older/newer kinds and indexed source/key successor lookup.
 
 **Acceptance criteria:**
 
-- [ ] Only strictly newer confirmed successors of the configured kind in the same source/key establish matches; equal times never do.
-- [ ] Select the newest qualifying successor deterministically; incomplete metadata is explained and nonmatching kinds are not applicable.
-- [ ] All rules use the original snapshot; union outcomes include every reason even when a successor is nominated elsewhere.
+- [x] Only strictly newer confirmed successors of the configured kind in the same source/key establish matches; equal times never do.
+- [x] Select the newest qualifying successor deterministically; incomplete metadata is explained and nonmatching kinds are not applicable.
+- [x] All rules use the original snapshot; union outcomes include every reason even when a successor is nominated elsewhere.
 
 **Dependencies:** 1.
 
@@ -40,10 +40,12 @@ Status: Approved by the owner on 2026-12-08. [Plan](plan.md); [approved specific
 
 ## Checkpoint A: after Tasks 1–2
 
-- [ ] Relevant tests and full build pass; existing tests remain intact.
-- [ ] Simplicity/privacy review and runtime evidence or pending status are recorded.
-- [ ] Changelog/build metadata and version checkpoint are appropriate to the actual delivered changes.
+- [x] Relevant tests and full build pass; existing tests remain intact.
+- [x] Simplicity/privacy review and runtime evidence or pending status are recorded.
+- [x] Changelog/build metadata and version checkpoint are appropriate to the actual delivered changes.
 - [ ] Owner reviews concrete results before the next pair of tasks (or completion).
+
+Evidence: [rule-engine checkpoint A](../../docs/rule-engine-checkpoint-a.md). 64 tests pass; build 8; sample UI and prior platform QA remain pending. Owner review is the only remaining gate before Tasks 3–4.
 
 ## Task 3: Explicit preview controller
 
@@ -173,4 +175,3 @@ Status: Approved by the owner on 2026-12-08. [Plan](plan.md); [approved specific
 - [ ] Simplicity/privacy review and runtime evidence or pending status are recorded.
 - [ ] Changelog/build metadata and version checkpoint are appropriate to the actual delivered changes.
 - [ ] Owner reviews concrete results before the next pair of tasks (or completion).
-

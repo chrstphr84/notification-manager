@@ -4,7 +4,7 @@ Exploratory work on a local macOS menu bar utility for notification rules and re
 
 The intention is to reduce notification clutter using explicit, understandable rules, previews, and user control. Feasibility comes first: macOS does not provide general third-party notification management through User Notifications. Accessibility may expose useful Notification Center UI, but its reliability and available information must be measured on the target Mac.
 
-**Status:** approved specifications and plan. The signed shell, per-run content inspection and sanitized export build and pass 48 tests. A live structural-only run completed with 225 elements; the owner’s sanitized export was validated. Source/item identity and native cleanup remain unverified. The app includes one tabbed main window plus a separate About window and persistent pause. Pause/Dock preferences persist locally, and Open at Login reflects macOS service state. What’s New includes the offline bundled changelog. The feasibility review records remaining platform QA. No guarantees of compatibility, reliability, delivery, cleanup, or future features. Do not rely on this project for important alerts.
+**Status:** approved specifications and plan. The signed shell, per-run content inspection and sanitized export build and pass 64 tests, including the preview-only rule evaluator. A live structural-only run completed with 225 elements; the owner’s sanitized export was validated. Source/item identity and native cleanup remain unverified. The app includes one tabbed main window plus a separate About window and persistent pause. Pause/Dock preferences persist locally, and Open at Login reflects macOS service state. What’s New includes the offline bundled changelog. The feasibility review records remaining platform QA. No guarantees of compatibility, reliability, delivery, cleanup, or future features. Do not rely on this project for important alerts.
 
 ## Direction
 
@@ -13,7 +13,7 @@ The intention is to reduce notification clutter using explicit, understandable r
 3. A rule engine with preview before automatic actions, and the first integration supported by evidence, potentially completed AirDrop file routing.
 4. Link archiving, calendar matching, and app-owned reminders or digests as reliable source data becomes available.
 
-The approved [capability map](CAPABILITY-MAP.md) defines module boundaries. Approved specifications: [app shell](SPEC-app-shell.md) and [read-only probe](SPEC-notification-access.md). Later notification actions require a separate specification and evidence; these specifications authorize no dismissal.
+The approved [capability map](CAPABILITY-MAP.md) defines module boundaries. Approved specifications: [app shell](SPEC-app-shell.md) and [read-only probe](SPEC-notification-access.md). The [rule-engine specification](SPEC-rule-engine.md) and [implementation plan](tasks/rule-engine/plan.md) are approved. Its retention, age and supersession evaluator is implemented and tested; the sample Rules UI is not available yet. See [checkpoint A](docs/rule-engine-checkpoint-a.md). Later notification actions require a separate specification and evidence; these specifications authorize no dismissal.
 
 ## Technology and development
 
@@ -37,9 +37,9 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project Not
 open build/Build/Products/Debug/NotificationManager.app
 ```
 
-The bundle identifier is `com.chrstphr84.notification-manager`. Default version is 0.1.0, build 7, with `NMBuildLabel=development`. For future tagged release builds, verify a clean checkout at the intended annotated tag, then pass `NM_BUILD_LABEL` equal to that tag, `MARKETING_VERSION` equal to its numeric version, and a monotonically increasing `CURRENT_PROJECT_VERSION`. Documentation-only tags do not produce release binaries. Do not claim a release build from an untagged or dirty checkout. No release automation exists yet.
+The bundle identifier is `com.chrstphr84.notification-manager`. Default version is 0.1.0, build 8, with `NMBuildLabel=development`. For future tagged release builds, verify a clean checkout at the intended annotated tag, then pass `NM_BUILD_LABEL` equal to that tag, `MARKETING_VERSION` equal to its numeric version, and a monotonically increasing `CURRENT_PROJECT_VERSION`. Documentation-only tags do not produce release binaries. Do not claim a release build from an untagged or dirty checkout. No release automation exists yet.
 
-The 48 tests cover shell routing, preference restoration, login status/error handling, bounded read-only traversal, fatal-stop/cancellation behavior, consent/content retention, export privacy, and bundled changelog/fallback behavior. They pass on this Mac. See the [feasibility/readiness matrix](docs/feasibility.md) for observed results and remaining checks. macOS 14 is a deployment minimum, not a tested compatibility claim.
+The 64 tests cover shell routing, preference restoration, login status/error handling, bounded read-only traversal, fatal-stop/cancellation behavior, consent/content retention, export privacy, bundled changelog/fallback behavior, and deterministic preview-only retention/supersession semantics. They pass on this Mac. See the [feasibility/readiness matrix](docs/feasibility.md) for observed results and remaining checks. macOS 14 is a deployment minimum, not a tested compatibility claim.
 
 ## Trying the read-only probe
 
