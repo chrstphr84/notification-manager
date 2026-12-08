@@ -45,11 +45,7 @@ struct ShellView: View {
                     ProbeView(probe: shell.probe)
                 case .changelog:
                     ChangelogView()
-                case .about:
-                    Text("notification-manager")
-                        .font(.headline)
-                    Text(versionDescription)
-                    Text("Exploratory work. Notification Center inspection is manual and read-only. No cleanup is available. Do not rely on this app for important alerts.")
+
                 }
             }
             .textSelection(.enabled)
@@ -58,11 +54,4 @@ struct ShellView: View {
         }
     }
 
-    private var versionDescription: String {
-        let info = Bundle.main.infoDictionary ?? [:]
-        let version = info["CFBundleShortVersionString"] as? String ?? "unknown"
-        let build = info["CFBundleVersion"] as? String ?? "unknown"
-        let label = info["NMBuildLabel"] as? String ?? "development"
-        return "Version \(version) (\(build)) · \(label)"
-    }
 }

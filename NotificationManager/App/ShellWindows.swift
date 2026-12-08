@@ -7,7 +7,6 @@ final class ShellWindows: NSObject, NSWindowDelegate {
         case settings = "Settings"
         case probe = "Read-only Probe"
         case changelog = "What’s New"
-        case about = "About notification-manager"
     }
 
     let state: ShellState
@@ -27,7 +26,6 @@ final class ShellWindows: NSObject, NSWindowDelegate {
     }
     private var pending: Presentation?
     private var mainController: NSWindowController?
-    private var aboutController: NSWindowController?
 
     var status: String {
         isPaused ? "Paused — no automation available" : "Exploratory — no automation available"
@@ -40,7 +38,7 @@ final class ShellWindows: NSObject, NSWindowDelegate {
     }
 
     func window(for destination: Destination) -> NSWindow? {
-        destination == .about ? aboutController?.window : mainController?.window
+        mainController?.window
     }
 
     @discardableResult
@@ -49,7 +47,6 @@ final class ShellWindows: NSObject, NSWindowDelegate {
         case .settings: state.section = .settings
         case .probe: state.section = .probe
         case .changelog: state.section = .changelog
-        case .about: break
         }
         if window(for: destination) == nil { createWindow(for: destination) }
         let id = UUID()
@@ -69,20 +66,19 @@ final class ShellWindows: NSObject, NSWindowDelegate {
     }
 
     private func createWindow(for destination: Destination) {
-        let isAbout = destination == .about
-        let content = isAbout ? AnyView(ShellView(destination: .about, shell: state)) : AnyView(MainWindowView(shell: state))
+        let content = MainWindowView(shell: state)
         let window = NSWindow(contentViewController: NSHostingController(rootView: content))
         window.delegate = self
-        window.title = isAbout ? Destination.about.rawValue : "notification-manager"
+        window.title = "notification-manager"
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
         window.tabbingMode = .disallowed
-        window.setContentSize(isAbout ? NSSize(width: 460, height: 300) : NSSize(width: 720, height: 680))
-        window.minSize = isAbout ? NSSize(width: 380, height: 240) : NSSize(width: 580, height: 480)
+        window.setContentSize(NSSize(width: 720, height: 680))
+        window.minSize = NSSize(width: 580, height: 480)
         window.collectionBehavior.insert(.moveToActiveSpace)
         window.isReleasedWhenClosed = false
         window.center()
         let controller = NSWindowController(window: window)
-        if isAbout { aboutController = controller } else { mainController = controller }
+        mainController = controller
     }
 
     func applicationDidBecomeActive() {

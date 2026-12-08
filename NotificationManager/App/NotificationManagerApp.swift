@@ -18,7 +18,6 @@ struct NotificationManagerApp: App {
                 .keyboardShortcut(",")
             Button("Read-only Probe…") { shell.show(.probe) }
             Button("What’s New…") { shell.show(.changelog) }
-            Button("About…") { shell.show(.about) }
             Divider()
             Button("Quit notification-manager") { NSApplication.shared.terminate(nil) }
                 .keyboardShortcut("q")

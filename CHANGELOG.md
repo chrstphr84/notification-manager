@@ -2,6 +2,13 @@
 
 Human-readable project changes. The application bundles this file and displays it offline; documentation milestones are not app releases.
 
+## 0.1.0-rules.2 — 2026-12-08
+
+Development build 9. Sample controller/view component checkpoint; Rules menu/tab integration remains pending. Native cleanup remains disabled.
+
+### Fixed
+- Keep only the standard macOS About panel in the application-title menu; remove the redundant status-menu item and custom About window.
+
 ## 0.1.0-rules.1 — 2026-12-08
 
 Development build 8. Rule evaluator checkpoint; the sample playground UI is not available yet. Native cleanup remains disabled.

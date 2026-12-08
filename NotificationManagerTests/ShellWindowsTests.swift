@@ -21,7 +21,7 @@ struct ShellWindowsTests {
         first.close()
     }
 
-    @Test func sectionsShareOneWindowAndAboutStaysSeparate() async throws {
+    @Test func sectionsShareOneWindowWithoutCustomAboutDestination() async throws {
         let suite = "notification-manager-windows.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
@@ -35,12 +35,7 @@ struct ShellWindowsTests {
         await shell.show(.changelog).value
         #expect(shell.window(for: .changelog) === main)
         #expect(shell.state.section == .changelog)
-        await shell.show(.about).value
-        let about = try #require(shell.window(for: .about))
-        #expect(about !== main)
         #expect(main.tabbingMode == .disallowed)
-        #expect(about.tabbingMode == .disallowed)
-        about.close()
         #expect(main.isVisible)
         shell.isPaused = true
         #expect(shell.status == "Paused — no automation available")

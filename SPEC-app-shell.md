@@ -11,12 +11,12 @@ The shell owns lifecycle, settings, global pause, and release information. It ho
 ## User-visible behavior
 
 - Launch into a persistent SwiftUI MenuBarExtra with a template icon and accessible name “notification-manager.” Default: no Dock icon, no window opened, login launch off, no automation or probe running.
-- Menu: status (“Exploratory — no automation available” initially), Pause/Resume Automation, Settings…, Read-only Probe…, What’s New…, About…, Quit. Do not imply that Resume enables an implemented cleanup capability.
-- User revision, 2026-12-05: General settings, Read-only Probe and What’s New share one independent main window with native SwiftUI tabs. Menu items select the corresponding tab and focus that same window; About stays separate. Leaving the Probe tab cancels/clears its temporary data. AppKit automatic window tabbing is disabled for the main and About windows. Repeated requests focus the existing window. Closing it leaves the menu bar app running. Keyboard navigation and VoiceOver labels work; state is conveyed by text as well as icons.
+- Menu: status (“Exploratory — no automation available” initially), Pause/Resume Automation, Settings…, Read-only Probe…, What’s New…, Quit. Do not imply that Resume enables an implemented cleanup capability.
+- User revision, 2026-12-05: General settings, Read-only Probe and What’s New share one independent main window with native SwiftUI tabs. Menu items select the corresponding tab and focus that same window; About stays separate. Leaving the Probe tab cancels/clears its temporary data. AppKit automatic window tabbing is disabled for the main window. Repeated requests focus the existing window. Closing it leaves the menu bar app running. Keyboard navigation and VoiceOver labels work; state is conveyed by text as well as icons.
 - General settings: Show in Dock and Open at Login. Persist Dock preference only after a successful policy change; report failure and preserve a reachable menu bar control. Hiding the Dock icon must not close Settings or remove the menu bar item. Quit terminates the app rather than just closing a window.
 - Open at Login uses SMAppService.mainApp. Display actual service status, including pending user approval, disabled, unavailable, and registration errors. Refresh on activation and after a change. Do not present a stored Boolean as proof of registration. No launch agent or privileged helper.
 - Global pause persists across restarts and blocks future automatic work. There is no automatic work in this milestone. Pause cancels an active probe and prevents new runs until resumed. Settings, About, and changelog remain available.
-- About shows version/build and exploratory status. What’s New opens a single offline window containing the bundled CHANGELOG.md with selectable, accessible text; missing content gives a clear fallback. No remote web view or update checker.
+- Owner revision, 2026-12-08: keep the standard macOS About panel in the application-title menu, showing native version/build information. Remove About from the status-icon menu and remove the custom About window. Leave standard panel activation/dismissal behavior to macOS; no click-outside customization is required. Exploratory status remains in the main UI and documentation. What’s New opens a single offline window containing the bundled CHANGELOG.md with selectable, accessible text; missing content gives a clear fallback. No remote web view or update checker.
 
 ## Technology and boundaries
 
@@ -40,7 +40,7 @@ Use descriptive lowerCamelCase members, UpperCamelCase types, four-space indenta
 Proposed layout, to be created after spec and plan approval:
 
 - NotificationManager.xcodeproj: native macOS app and test targets, shared NotificationManager scheme.
-- NotificationManager/App/: lifecycle, menu, Settings, About and changelog views.
+- NotificationManager/App/: lifecycle, menu, Settings and changelog views; macOS supplies the standard About panel.
 - NotificationManager/Probe/: read-only adapter and typed reports, defined in SPEC-notification-access.md.
 - NotificationManager/Resources/: bundled changelog generated/copied from root CHANGELOG.md during build, with no manually maintained duplicate.
 - NotificationManagerTests/: Swift Testing tests for state and adapters; UI checks use XCTest where necessary.
