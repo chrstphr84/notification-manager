@@ -30,6 +30,12 @@ These are element/attribute/action-name counts, not notification counts. An iden
 
 The owner supplied the saved JSON after the native Save panel was exercised. Its exact top-level and observation key sets match the export allowlist, and its parsed metadata matches the preview and live run. The native Cancel path returned to preview. Writer tests independently verify exact saved bytes, cancellation with no write, error handling and file-only destinations. The export contains no exposed strings, raw identifiers, links or process paths. It is not added to the repository.
 
+## Owner-supplied follow-up — 2026-12-08
+
+The owner supplied a sanitized report from app 0.1.0 (8), macOS 27.2.1 (26B131). Expected top-level/observation keys were validated. Status completed, targetVerified true, 235 elements visited, 185 identifier attributes, 189 text-bearing attributes, 195 recognized actions and 194 possible dismiss actions. No failures or limits were reported; metadata/content truncation flags were false. The file remains outside Git. Content opt-in and Notification Center fixture/display state were not established from this export. These counts do not establish notification identity, notification count or dismissal safety; earlier limitations remain unchanged.
+
+The owner also approved the rule-engine evaluator checkpoint and requested keeping only the standard native About panel. The custom About window/status-menu item were removed in build 9. See [rule-engine checkpoint B](rule-engine-checkpoint-b.md) for current source/test status; the build-7 matrix below remains historical evidence rather than a claim that all later work is complete.
+
 ## Requirements and readiness matrix
 
 | Area | Evidence | Remaining limitation |
@@ -60,6 +66,6 @@ The source audit found no AX action execution, remote attribute writes, system-w
 
 ## Next checkpoint
 
-Finish the outstanding owner-operated permission, login/restart and accessibility checks using nonsensitive fixtures. Preserve only aggregate findings in public documentation. The next capability-map module to specify is rule-engine: preview retention/supersession decisions on synthetic captured items, with no native actions. AirDrop routing needs its own completed-file provenance evidence before unattended routing. Native dismissal requires reliable item matching, an understood action, fresh target validation and a separately approved specification; current action-name counts do not satisfy that gate.
+Finish the outstanding owner-operated permission, login/restart and accessibility checks using nonsensitive fixtures. Preserve only aggregate findings in public documentation. The rule-engine specification and plan are now approved; its evaluator/controller and standalone sample view are implemented. Menu/tab integration remains pending, with no native actions. AirDrop routing needs its own completed-file provenance evidence before unattended routing. Native dismissal requires reliable item matching, an understood action, fresh target validation and a separately approved specification; current action-name counts do not satisfy that gate.
 
 Sources of truth: [approved capability map](../CAPABILITY-MAP.md), [shell specification](../SPEC-app-shell.md), [probe specification](../SPEC-notification-access.md), [implementation tasks](../tasks/todo.md), and the dated checkpoint evidence in this directory. No third-party implementation was copied.

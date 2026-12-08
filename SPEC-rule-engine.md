@@ -8,7 +8,7 @@ Let the owner understand which items retention rules would retain or mark as cle
 
 Success means reproducible, explained previews with conservative handling of missing metadata. A cleanup candidate is a removal-rule match, not proof that an item can safely be dismissed. Newer notifications are more relevant by default: retention keeps the newest items, age rules target older items, and supersession targets an older status only when a strictly newer configured successor exists. Newness alone never makes an item a cleanup candidate. Existing probe results are structural observations; 225 Accessibility elements are not 225 notifications. No adapter may turn those counts into captured items.
 
-The existing signed app remains build 7 until implementation is approved and built. Remaining shell/probe platform QA stays open; this document does not complete it. Existing tasks/plan.md and tasks/todo.md retain their current scope.
+Implementation has begun under the approved plan; see tasks/rule-engine/todo.md for checkpoint evidence. Remaining shell/probe platform QA stays open; this document does not complete it. Existing tasks/plan.md and tasks/todo.md retain their current scope.
 
 ## User experience
 

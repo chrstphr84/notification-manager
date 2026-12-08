@@ -43,21 +43,21 @@ Status: Approved by the owner on 2026-12-08. [Plan](plan.md); [approved specific
 - [x] Relevant tests and full build pass; existing tests remain intact.
 - [x] Simplicity/privacy review and runtime evidence or pending status are recorded.
 - [x] Changelog/build metadata and version checkpoint are appropriate to the actual delivered changes.
-- [ ] Owner reviews concrete results before the next pair of tasks (or completion).
+- [x] Owner reviews concrete results before the next pair of tasks (or completion). Approved 2026-12-08; About feedback handled separately.
 
-Evidence: [rule-engine checkpoint A](../../docs/rule-engine-checkpoint-a.md). 64 tests pass; build 8; sample UI and prior platform QA remain pending. Owner review is the only remaining gate before Tasks 3–4.
+Evidence: [rule-engine checkpoint A](../../docs/rule-engine-checkpoint-a.md). 64 tests pass; build 8; sample UI and prior platform QA remain pending. Owner approved continuation to Tasks 3–4 on 2026-12-08.
 
 ## Task 3: Explicit preview controller
 
-- [ ] Complete Task 3.
+- [x] Complete Task 3.
 
 **Description:** Add main-actor in-memory state and bounded off-main evaluation using immutable snapshots.
 
 **Acceptance criteria:**
 
-- [ ] No evaluation occurs on initialization, load, edit or resume; explicit Preview is the only admission path.
-- [ ] Pause, edit, reset and cancellation invalidate generations; late results cannot reappear or be reported as completed.
-- [ ] Validation errors clear old previews; repeated requests and cancellation use controlled, testable evaluator handoffs.
+- [x] No evaluation occurs on initialization, load, edit or resume; explicit Preview is the only admission path.
+- [x] Pause, edit, reset and cancellation invalidate generations; late results cannot reappear or be reported as completed.
+- [x] Validation errors clear old previews; repeated requests and cancellation use controlled, testable evaluator handoffs.
 
 **Dependencies:** 2.
 
@@ -67,15 +67,15 @@ Evidence: [rule-engine checkpoint A](../../docs/rule-engine-checkpoint-a.md). 64
 
 ## Task 4: Sample playground view
 
-- [ ] Complete Task 4.
+- [x] Complete Task 4.
 
 **Description:** Build the native sample-only view with manual fixture loading, bounded parameter editors and explained results.
 
 **Acceptance criteria:**
 
-- [ ] Start empty; load original fixed-clock samples manually; newly added rules are disabled with approved defaults.
-- [ ] Preview/reset and source/type/parameter controls produce explicit errors and distinguish cleanup candidates, kept and insufficient metadata.
-- [ ] Display newest first within each source, unknown/invalid timestamps last, with selectable reasons and no action controls.
+- [x] Start empty; load original fixed-clock samples manually; newly added rules are disabled with approved defaults.
+- [x] Preview/reset and source/type/parameter controls produce explicit errors and distinguish cleanup candidates, kept and insufficient metadata.
+- [x] Display newest first within each source, unknown/invalid timestamps last, with selectable reasons and no action controls.
 
 **Dependencies:** 3.
 
@@ -85,10 +85,12 @@ Evidence: [rule-engine checkpoint A](../../docs/rule-engine-checkpoint-a.md). 64
 
 ## Checkpoint B: after Tasks 3–4
 
-- [ ] Relevant tests and full build pass; existing tests remain intact.
-- [ ] Simplicity/privacy review and runtime evidence or pending status are recorded.
-- [ ] Changelog/build metadata and version checkpoint are appropriate to the actual delivered changes.
+- [x] Relevant tests and full build pass; existing tests remain intact.
+- [x] Simplicity/privacy review and runtime evidence or pending status are recorded.
+- [x] Changelog/build metadata and version checkpoint are appropriate to the actual delivered changes.
 - [ ] Owner reviews concrete results before the next pair of tasks (or completion).
+
+Evidence: [checkpoint B](../../docs/rule-engine-checkpoint-b.md). 76 tests pass; component compiles, but Rules menu/tab integration and playground runtime QA remain pending.
 
 ## Task 5: Shell lifecycle wiring
 

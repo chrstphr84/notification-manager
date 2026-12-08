@@ -48,7 +48,7 @@ final class ShellWindows: NSObject, NSWindowDelegate {
         case .probe: state.section = .probe
         case .changelog: state.section = .changelog
         }
-        if window(for: destination) == nil { createWindow(for: destination) }
+        if window(for: destination) == nil { createWindow() }
         let id = UUID()
         if let window = window(for: destination) { pending = Presentation(id: id, window: window) }
         return Task { @MainActor [weak self] in
@@ -65,7 +65,7 @@ final class ShellWindows: NSObject, NSWindowDelegate {
         }
     }
 
-    private func createWindow(for destination: Destination) {
+    private func createWindow() {
         let content = MainWindowView(shell: state)
         let window = NSWindow(contentViewController: NSHostingController(rootView: content))
         window.delegate = self

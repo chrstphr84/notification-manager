@@ -9,6 +9,14 @@ Development build 9. Sample controller/view component checkpoint; Rules menu/tab
 ### Fixed
 - Keep only the standard macOS About panel in the application-title menu; remove the redundant status-menu item and custom About window.
 
+### Added
+- An explicit, in-memory sample-preview controller that invalidates results on edits, reset and cancellation; pause blocks admission and resume does not evaluate.
+- A sample-only playground component with disabled-by-default rule editors, fixed-clock synthetic items, newest-first display and explained per-rule outcomes. It will become available after shell/menu integration.
+
+### Verified
+- Synthetic lifecycle tests cover late completions, pause, edits, reset, invalid parameters and stale generation results.
+- No live notifications, storage, network access or action executor are connected.
+
 ## 0.1.0-rules.1 — 2026-12-08
 
 Development build 8. Rule evaluator checkpoint; the sample playground UI is not available yet. Native cleanup remains disabled.
