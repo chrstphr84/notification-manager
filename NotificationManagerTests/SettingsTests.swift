@@ -61,4 +61,43 @@ struct SettingsTests {
         ShellState(defaults: store, dockPolicy: again).restoreDockPreference()
         #expect(again.isVisible)
     }
+    @Test func savedPauseReachesRulesBeforeAdmissionAndResumeDoesNotPreview() async throws {
+        let (store, name) = try defaults()
+        defer { store.removePersistentDomain(forName: name) }
+        store.set(true, forKey: "automationPaused")
+        let rules = RulesController()
+        rules.load(SampleItems.items, reference: SampleItems.reference)
+        let state = ShellState(defaults: store, dockPolicy: TestDockPolicy(), rules: rules)
+        #expect(state.rules.isPaused)
+        state.rules.startPreview()
+        await state.rules.waitForCompletion()
+        #expect(state.rules.preview == nil)
+        state.isPaused = false
+        #expect(!state.rules.isPaused && !state.probe.isPaused)
+        #expect(!state.rules.isRunning && state.rules.preview == nil)
+        state.rules.startPreview()
+        await state.rules.waitForCompletion()
+        #expect(state.rules.preview != nil)
+        state.isPaused = true
+        #expect(state.rules.preview == nil && state.rules.isPaused && state.probe.isPaused)
+    }
+
+    @Test func leavingRulesClearsPreviewButRetainsSampleEdits() async throws {
+        let (store, name) = try defaults()
+        defer { store.removePersistentDomain(forName: name) }
+        let state = ShellState(defaults: store, dockPolicy: TestDockPolicy())
+        state.section = .rules
+        state.rules.load(SampleItems.items, reference: SampleItems.reference)
+        state.rules.addRule()
+        state.rules.drafts[0].enabled = true
+        state.rules.startPreview()
+        await state.rules.waitForCompletion()
+        #expect(state.rules.preview != nil)
+        state.section = .settings
+        #expect(state.rules.preview == nil && state.rules.items.count == 7)
+        #expect(state.rules.drafts.first?.enabled == true)
+        state.section = .rules
+        #expect(!state.rules.isRunning && state.rules.preview == nil)
+    }
+
 }

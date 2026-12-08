@@ -89,4 +89,24 @@ struct ShellWindowsTests {
         #expect(shell.window(for: .probe)?.isVisible == false)
     }
 
+    @Test func windowCloseAndTerminationClearRulePreviews() async throws {
+        let suite = "notification-manager-rules-close.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let state = ShellState(defaults: defaults, dockPolicy: TestDockPolicy())
+        let shell = ShellWindows(state: state)
+        await shell.show(.settings).value
+        state.rules.load(SampleItems.items, reference: SampleItems.reference)
+        state.rules.startPreview()
+        await state.rules.waitForCompletion()
+        #expect(state.rules.preview != nil)
+        let window = try #require(shell.window(for: .settings))
+        window.close()
+        #expect(state.rules.preview == nil)
+        state.rules.startPreview()
+        AppDelegate(shell: shell).applicationWillTerminate(Notification(name: NSApplication.willTerminateNotification))
+        await state.rules.waitForCompletion()
+        #expect(state.rules.preview == nil && !state.rules.isRunning)
+    }
+
 }

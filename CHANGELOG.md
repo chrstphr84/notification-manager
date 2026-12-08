@@ -2,6 +2,13 @@
 
 Human-readable project changes. The application bundles this file and displays it offline; documentation milestones are not app releases.
 
+## 0.1.0-rules.3 — 2026-12-08
+
+Development build 10. Sample-only Rules integration; native cleanup remains disabled.
+
+### Added
+- Global pause and tab/window/termination clearing for rule previews. Sample edits stay in memory; reopening and resume never evaluate automatically.
+
 ## 0.1.0-rules.2 — 2026-12-08
 
 Development build 9. Sample controller/view component checkpoint; Rules menu/tab integration remains pending. Native cleanup remains disabled.

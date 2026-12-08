@@ -34,7 +34,7 @@ final class ShellWindows: NSObject, NSWindowDelegate {
     func windowWillClose(_ notification: Notification) {
         guard let window = notification.object as? NSWindow else { return }
         if pending?.window === window { pending = nil }
-        if window === mainController?.window { state.probe.clearAndCancel() }
+        if window === mainController?.window { state.clearTransientPreviews() }
     }
 
     func window(for destination: Destination) -> NSWindow? {
@@ -123,7 +123,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidBecomeActive(_ notification: Notification) { shell.applicationDidBecomeActive() }
 
-    func applicationWillTerminate(_ notification: Notification) { shell.state.probe.clearAndCancel() }
+    func applicationWillTerminate(_ notification: Notification) { shell.state.clearTransientPreviews() }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         false
