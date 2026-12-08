@@ -6,6 +6,7 @@ final class ShellWindows: NSObject, NSWindowDelegate {
     enum Destination: String, CaseIterable {
         case settings = "Settings"
         case probe = "Read-only Probe"
+        case rules = "Rules"
         case changelog = "What’s New"
     }
 
@@ -46,6 +47,7 @@ final class ShellWindows: NSObject, NSWindowDelegate {
         switch destination {
         case .settings: state.section = .settings
         case .probe: state.section = .probe
+        case .rules: state.section = .rules
         case .changelog: state.section = .changelog
         }
         if window(for: destination) == nil { createWindow() }

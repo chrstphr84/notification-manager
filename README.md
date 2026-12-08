@@ -4,7 +4,7 @@ Exploratory work on a local macOS menu bar utility for notification rules and re
 
 The intention is to reduce notification clutter using explicit, understandable rules, previews, and user control. Feasibility comes first: macOS does not provide general third-party notification management through User Notifications. Accessibility may expose useful Notification Center UI, but its reliability and available information must be measured on the target Mac.
 
-**Status:** approved specifications and plan. The signed shell, per-run content inspection and sanitized export build and pass 76 tests, including the preview-only rule evaluator. Structural reports completed with 225 elements on build 7 and 235 on build 8; the owner’s sanitized exports were validated. Source/item identity and native cleanup remain unverified. The app includes one tabbed main window plus the standard macOS About panel and persistent pause. Pause/Dock preferences persist locally, and Open at Login reflects macOS service state. What’s New includes the offline bundled changelog. The feasibility review records remaining platform QA. No guarantees of compatibility, reliability, delivery, cleanup, or future features. Do not rely on this project for important alerts.
+**Status:** approved specifications and plan. The signed shell, per-run content inspection and sanitized export build and pass 80 tests, including the preview-only rule evaluator. Structural reports completed with 225 elements on build 7 and 235 on build 8; the owner’s sanitized exports were validated. Source/item identity and native cleanup remain unverified. The app includes one tabbed main window plus the standard macOS About panel and persistent pause. Pause/Dock preferences persist locally, and Open at Login reflects macOS service state. What’s New includes the offline bundled changelog. The feasibility review records remaining platform QA. No guarantees of compatibility, reliability, delivery, cleanup, or future features. Do not rely on this project for important alerts.
 
 ## Direction
 
@@ -13,7 +13,7 @@ The intention is to reduce notification clutter using explicit, understandable r
 3. A rule engine with preview before automatic actions, and the first integration supported by evidence, potentially completed AirDrop file routing.
 4. Link archiving, calendar matching, and app-owned reminders or digests as reliable source data becomes available.
 
-The approved [capability map](CAPABILITY-MAP.md) defines module boundaries. Approved specifications: [app shell](SPEC-app-shell.md) and [read-only probe](SPEC-notification-access.md). The [rule-engine specification](SPEC-rule-engine.md) and [implementation plan](tasks/rule-engine/plan.md) are approved. Its evaluator, preview controller and sample-view component are implemented and tested; the Rules menu/tab is not available yet. See [checkpoint B](docs/rule-engine-checkpoint-b.md). Later notification actions require a separate specification and evidence; these specifications authorize no dismissal.
+The approved [capability map](CAPABILITY-MAP.md) defines module boundaries. Approved specifications: [app shell](SPEC-app-shell.md) and [read-only probe](SPEC-notification-access.md). The [rule-engine specification](SPEC-rule-engine.md) and [implementation plan](tasks/rule-engine/plan.md) are approved. The sample-only Rules menu/tab is available with its evaluator and preview controller. See [checkpoint C](docs/rule-engine-checkpoint-c.md). Later notification actions require a separate specification and evidence; these specifications authorize no dismissal.
 
 ## Technology and development
 
@@ -37,9 +37,9 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project Not
 open build/Build/Products/Debug/NotificationManager.app
 ```
 
-The bundle identifier is `com.chrstphr84.notification-manager`. Default version is 0.1.0, build 9, with `NMBuildLabel=development`. For future tagged release builds, verify a clean checkout at the intended annotated tag, then pass `NM_BUILD_LABEL` equal to that tag, `MARKETING_VERSION` equal to its numeric version, and a monotonically increasing `CURRENT_PROJECT_VERSION`. Documentation-only tags do not produce release binaries. Do not claim a release build from an untagged or dirty checkout. No release automation exists yet.
+The bundle identifier is `com.chrstphr84.notification-manager`. Default version is 0.1.0, build 10, with `NMBuildLabel=development`. For future tagged release builds, verify a clean checkout at the intended annotated tag, then pass `NM_BUILD_LABEL` equal to that tag, `MARKETING_VERSION` equal to its numeric version, and a monotonically increasing `CURRENT_PROJECT_VERSION`. Documentation-only tags do not produce release binaries. Do not claim a release build from an untagged or dirty checkout. No release automation exists yet.
 
-The 76 tests cover shell routing, preference restoration, login status/error handling, bounded read-only traversal, fatal-stop/cancellation behavior, consent/content retention, export privacy, bundled changelog/fallback behavior, deterministic preview-only retention/supersession semantics, controller invalidation and sample presentation. They pass on this Mac. See the [feasibility/readiness matrix](docs/feasibility.md) for observed results and remaining checks. macOS 14 is a deployment minimum, not a tested compatibility claim.
+The 80 tests cover shell routing, preference restoration, login status/error handling, bounded read-only traversal, fatal-stop/cancellation behavior, consent/content retention, export privacy, bundled changelog/fallback behavior, deterministic preview-only retention/supersession semantics, controller invalidation and sample presentation. They pass on this Mac. See the [feasibility/readiness matrix](docs/feasibility.md) for observed results and remaining checks. macOS 14 is a deployment minimum, not a tested compatibility claim.
 
 ## Trying the read-only probe
 
@@ -57,7 +57,13 @@ Report only the sanitized counts/status and limitations when sharing results; do
 
 ## Main window
 
-General, Read-only Probe and What’s New are tabs in one main window. Each menu command selects its tab and brings that window forward; The application-title menu keeps the standard macOS About panel; the status-icon menu has no duplicate About item. Closing the main window clears probe data, and leaving the Probe tab cancels/clears its temporary results and content. What’s New displays the canonical CHANGELOG.md bundled with the app, with selectable offline text and a missing-resource fallback. Automatic native window tabbing is disabled so these windows cannot be silently grouped by the system preference.
+General, Read-only Probe, Rules and What’s New are tabs in one main window. Each menu command selects its tab and brings that window forward; The application-title menu keeps the standard macOS About panel; the status-icon menu has no duplicate About item. Closing the main window clears probe and rule previews. Leaving either tab clears its temporary results; sample rule edits remain in memory until Reset or app termination. What’s New displays the canonical CHANGELOG.md bundled with the app, with selectable offline text and a missing-resource fallback. Automatic native window tabbing is disabled so these windows cannot be silently grouped by the system preference.
+
+## Trying the sample Rules playground
+
+Choose **Rules…** from the bell menu or the **Rules** tab. Load Sample Items, Add Rule, select Include in preview, set Keep newest N to 2, then click Preview. The fixed-clock build samples retain the two newest items and mark two older items as cleanup candidates; samples from another source remain unaffected. Results explain each rule. New rules default disabled; loading and editing never evaluate automatically.
+
+The playground supports keep-newest-N, age limits in elapsed hours, and explicit source/kind/key supersession. It loads synthetic metadata only, not live notifications or probe exports. No Apply or cleanup action exists. Leaving the tab, closing the main window or pausing clears the preview. Resume and reopening never evaluate; edits remain only in memory until Reset or quitting. See the checkpoint for tested and unverified behavior.
 
 ## General settings
 

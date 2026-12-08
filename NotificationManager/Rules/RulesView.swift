@@ -4,42 +4,38 @@ struct RulesView: View {
     @Bindable var controller: RulesController
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                Text("Rules").font(.title2.bold()).accessibilityAddTraits(.isHeader)
-                Text("Sample data — preview only").font(.headline)
-                Text("No real notifications are loaded or changed. Keep newest N retains the most recent items. A cleanup candidate is a preview match, not a completed action.")
-                HStack {
-                    Button("Load Sample Items") { controller.load(SampleItems.items, reference: SampleItems.reference) }
-                    Button("Preview") { controller.startPreview() }.disabled(!controller.canPreview)
-                    Button("Reset") { controller.reset() }
-                }
-                if controller.isPaused { Text("Paused. Resume in General before previewing; resume does not run a preview.") }
-                if controller.isRunning {
-                    HStack {
-                        ProgressView().controlSize(.small)
-                        Text(controller.phase == .cancelled ? "Finishing cancelled preview…" : "Evaluating sample rules…")
-                    }
-                    Button("Cancel preview") { controller.clearPreview() }
-                }
-                if let error = controller.errorMessage { Text(error).foregroundStyle(.primary) }
-                if let reference = controller.reference {
-                    Text("Fixed sample clock: \(reference.formatted(.iso8601))").font(.callout).foregroundStyle(.secondary)
-                    Text("Rules combine independently: keeping under one rule does not prevent a cleanup match under another. Edits clear the previous preview.").font(.callout)
-                    ForEach($controller.drafts) { $draft in
-                        editor($draft)
-                    }
-                    Button("Add Rule") { controller.addRule() }.disabled(controller.drafts.count >= 20)
-                    if controller.drafts.isEmpty { Text("Add a rule, include it in the preview, then choose Preview.") }
-                    Divider()
-                    RuleResultsView(controller: controller)
-                } else {
-                    Text("Load the sample items to explore retention, age limits and supersession. Nothing runs automatically.").foregroundStyle(.secondary)
-                }
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Sample data — preview only").font(.headline)
+            Text("No real notifications are loaded or changed. Keep newest N retains the most recent items. A cleanup candidate is a preview match, not a completed action.")
+            HStack {
+                Button("Load Sample Items") { controller.load(SampleItems.items, reference: SampleItems.reference) }
+                Button("Preview") { controller.startPreview() }.disabled(!controller.canPreview)
+                Button("Reset") { controller.reset() }
             }
-            .padding(24)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            if controller.isPaused { Text("Paused. Resume in General before previewing; resume does not run a preview.") }
+            if controller.isRunning {
+                HStack {
+                    ProgressView().controlSize(.small)
+                    Text(controller.phase == .cancelled ? "Finishing cancelled preview…" : "Evaluating sample rules…")
+                }
+                Button("Cancel preview") { controller.clearPreview() }
+            }
+            if let error = controller.errorMessage { Text(error).foregroundStyle(.primary) }
+            if let reference = controller.reference {
+                Text("Fixed sample clock: \(reference.formatted(.iso8601))").font(.callout).foregroundStyle(.secondary)
+                Text("Rules combine independently: keeping under one rule does not prevent a cleanup match under another. Edits clear the previous preview.").font(.callout)
+                ForEach($controller.drafts) { $draft in
+                    editor($draft)
+                }
+                Button("Add Rule") { controller.addRule() }.disabled(controller.drafts.count >= 20)
+                if controller.drafts.isEmpty { Text("Add a rule, include it in the preview, then choose Preview.") }
+                Divider()
+                RuleResultsView(controller: controller)
+            } else {
+                Text("Load the sample items to explore retention, age limits and supersession. Nothing runs automatically.").foregroundStyle(.secondary)
+            }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func editor(_ binding: Binding<RuleDraft>) -> some View {

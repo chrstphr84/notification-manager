@@ -7,6 +7,7 @@ Human-readable project changes. The application bundles this file and displays i
 Development build 10. Sample-only Rules integration; native cleanup remains disabled.
 
 ### Added
+- Rules menu command and tab in the existing main window, with manual sample loading, explicit previews and newest-first results. No live notifications are loaded or changed.
 - Global pause and tab/window/termination clearing for rule previews. Sample edits stay in memory; reopening and resume never evaluate automatically.
 
 ## 0.1.0-rules.2 — 2026-12-08

@@ -18,7 +18,7 @@ struct ShellView: View {
                     if shell.dockChangeFailed {
                         Text("Dock visibility could not be changed. Your previous saved preference was kept. Try again.")
                     }
-                    Text("Pause and Dock visibility are saved on this Mac. Resume never starts a probe automatically.")
+                    Text("Pause and Dock visibility are saved on this Mac. Resume never starts a probe or rule preview automatically.")
                         .foregroundStyle(.secondary)
                     Divider()
                     Toggle("Open at Login", isOn: Binding(get: { shell.login.isRegistered }, set: { enabled in
@@ -43,6 +43,8 @@ struct ShellView: View {
                         .foregroundStyle(.secondary)
                 case .probe:
                     ProbeView(probe: shell.probe)
+                case .rules:
+                    RulesView(controller: shell.rules)
                 case .changelog:
                     ChangelogView()
 

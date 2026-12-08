@@ -109,4 +109,36 @@ struct ShellWindowsTests {
         #expect(state.rules.preview == nil && !state.rules.isRunning)
     }
 
+    @Test func rulesMenuReusesMainWindowAndLatestSelectionWins() async throws {
+        let suite = "notification-manager-rules-routing.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let state = ShellState(defaults: defaults, dockPolicy: TestDockPolicy())
+        let shell = ShellWindows(state: state)
+        await shell.show(.rules).value
+        #expect(state.section == .rules)
+        let first = try #require(shell.window(for: .rules))
+        #expect(first.isVisible)
+        state.rules.load(SampleItems.items, reference: SampleItems.reference)
+        state.rules.addRule()
+        state.rules.startPreview()
+        await state.rules.waitForCompletion()
+        #expect(state.rules.preview != nil)
+        let rules = shell.show(.rules)
+        let changes = shell.show(.changelog)
+        await rules.value
+        await changes.value
+        #expect(state.section == .changelog && shell.window(for: .changelog) === first)
+        #expect(state.rules.preview == nil)
+        await shell.show(.probe).value
+        state.probe.inspectContent = true
+        await shell.show(.rules).value
+        #expect(!state.probe.inspectContent)
+        #expect(state.rules.items.count == 7 && state.rules.drafts.count == 1)
+        first.close()
+        await shell.show(.rules).value
+        #expect(shell.window(for: .rules) === first && state.rules.preview == nil)
+        first.close()
+    }
+
 }

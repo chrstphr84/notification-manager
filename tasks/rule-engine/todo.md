@@ -94,15 +94,15 @@ Evidence: [checkpoint B](../../docs/rule-engine-checkpoint-b.md). 76 tests pass;
 
 ## Task 5: Shell lifecycle wiring
 
-- [ ] Complete Task 5.
+- [x] Complete Task 5.
 
 **Description:** Connect the rules controller to existing shell pause and clearing boundaries before exposing its menu entry.
 
 **Acceptance criteria:**
 
-- [ ] Saved pause applies before any preview admission; later pause reaches both probe and rules without auto-evaluation on resume.
-- [ ] Leaving Rules, closing the main window and termination cancel/clear previews; in-memory edits may remain until reset or termination.
-- [ ] Existing probe clearing and preference behavior are preserved.
+- [x] Saved pause applies before any preview admission; later pause reaches both probe and rules without auto-evaluation on resume.
+- [x] Leaving Rules, closing the main window and termination cancel/clear previews; in-memory edits may remain until reset or termination.
+- [x] Existing probe clearing and preference behavior are preserved.
 
 **Dependencies:** 4.
 
@@ -112,15 +112,15 @@ Evidence: [checkpoint B](../../docs/rule-engine-checkpoint-b.md). 76 tests pass;
 
 ## Task 6: Rules menu and tab routing
 
-- [ ] Complete Task 6.
+- [x] Complete Task 6.
 
 **Description:** Expose the ready playground in the existing main window using the current presentation coordinator.
 
 **Acceptance criteria:**
 
-- [ ] Rules menu command selects the Rules tab and brings the existing main window forward; About remains separate.
-- [ ] Rapid alternating destinations use the existing latest-request presentation behavior and cancellation boundaries.
-- [ ] Actual app flow supports load → configure → explicit preview → reset with no notifications or permissions touched.
+- [x] Rules menu command selects the Rules tab and brings the existing main window forward; About remains separate.
+- [x] Rapid alternating destinations use the existing latest-request presentation behavior and cancellation boundaries.
+- [x] Actual app flow supports load → configure → explicit preview → reset with no notifications or permissions touched.
 
 **Dependencies:** 5.
 
@@ -130,10 +130,12 @@ Evidence: [checkpoint B](../../docs/rule-engine-checkpoint-b.md). 76 tests pass;
 
 ## Checkpoint C: after Tasks 5–6
 
-- [ ] Relevant tests and full build pass; existing tests remain intact.
-- [ ] Simplicity/privacy review and runtime evidence or pending status are recorded.
-- [ ] Changelog/build metadata and version checkpoint are appropriate to the actual delivered changes.
+- [x] Relevant tests and full build pass; existing tests remain intact.
+- [x] Simplicity/privacy review and runtime evidence or pending status are recorded.
+- [x] Changelog/build metadata and version checkpoint are appropriate to the actual delivered changes.
 - [ ] Owner reviews concrete results before the next pair of tasks (or completion).
+
+Evidence: [checkpoint C](../../docs/rule-engine-checkpoint-c.md). 80 tests pass, signature and resource bytes verify; live newest-two preview, tab clearing, pause/resume and reset observed. Exact status-icon first-click and broader accessibility QA remain unverified.
 
 ## Task 7: Editing and explanation review
 

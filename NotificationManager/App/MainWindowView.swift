@@ -13,6 +13,9 @@ struct MainWindowView: View {
             ShellView(destination: .probe, shell: shell)
                 .tabItem { Label("Read-only Probe", systemImage: "magnifyingglass") }
                 .tag(ShellSection.probe)
+            ShellView(destination: .rules, shell: shell)
+                .tabItem { Label("Rules", systemImage: "line.3.horizontal.decrease.circle") }
+                .tag(ShellSection.rules)
             ShellView(destination: .changelog, shell: shell)
                 .tabItem { Label("What’s New", systemImage: "doc.text") }
                 .tag(ShellSection.changelog)
